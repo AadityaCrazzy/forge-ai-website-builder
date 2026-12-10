@@ -2,7 +2,7 @@
 
 **Turn a clear idea into a responsive website you can preview, refine, and export.** Forge creates multi-section websites from a prompt, gives you desktop, tablet, and mobile previews, and keeps the generated HTML, CSS, and JavaScript editable.
 
-> **Live status:** The application is not deployed yet. This repository holds the source. Forge needs a Node.js host and persistent storage; GitHub Pages cannot run its server or customer database.
+> **Live preview:** [forge-ai-web-builder.onrender.com](https://forge-ai-web-builder.onrender.com). This is a free Render preview. The service sleeps after inactivity, and its local data can be lost on restarts or deploys. Google sign-in is still in Testing mode, so only Google accounts listed as test users can sign in. Do not use this preview for customer data or paid subscriptions.
 
 ## What Forge does
 
@@ -65,9 +65,9 @@ data/         Runtime database (created locally; never commit)
 
 ## Deployment
 
-GitHub is the source-code home and can automate deployments. It does not run this application by itself. GitHub Pages publishes static files; it cannot run Forge's Node.js server, Google sessions, generation API, or database. GitHub also says Pages is not intended for commercial SaaS hosting.
+GitHub is the source-code home. The current Render service was deployed from the public repository URL, so changes need a manual redeploy. GitHub Pages publishes static files; it cannot run Forge's Node.js server, Google sessions, generation API, or database.
 
-To launch the full app, connect this repository to a Node.js host that provides persistent storage for `data/db.json` (or replace it with a managed database). Configure `PORT`, `BASE_URL`, `GOOGLE_CLIENT_ID`, and any optional provider credentials in the host's protected settings. Add the production HTTPS origin to Google OAuth. Do not put secrets in GitHub source or issue reports.
+For a production launch, connect this repository to a Node.js host with persistent storage or replace `data/db.json` with a managed database. Configure `PORT`, `BASE_URL`, `GOOGLE_CLIENT_ID`, and any optional provider credentials in the host's protected settings. Add the production HTTPS origin to Google OAuth. Google's policies require a verified domain owned or authorized by the app owner for production OAuth; the shared `onrender.com` subdomain is suitable for this preview, not public production sign-in. Do not put secrets in GitHub source or issue reports.
 
 The current JSON database is suitable for a small local prototype. Before serving real customers, move user, project, subscription, and usage records to a persistent production database and configure backups.
 

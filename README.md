@@ -1,95 +1,88 @@
-# Forge — AI Website Builder (OpenBot-managed)
+# Forge — AI Website Builder
 
-A full-stack website builder: Google-only sign-in, prompt-to-website generation, live preview + iterative refinement, quota enforcement, and INR monthly subscription flow.
+**Turn a clear idea into a responsive website you can preview, refine, and export.** Forge creates multi-section websites from a prompt, gives you desktop, tablet, and mobile previews, and keeps the generated HTML, CSS, and JavaScript editable.
 
-## What’s included
-- **Main platform site** (`public/index.html`): animated landing page, demo, pricing, FAQ, Google-only CTA.
-- **Builder dashboard** (`public/dashboard.html`): prompt-to-site generator, desktop/tablet/mobile responsive preview, refine, code view/export, project list.
-- **Backend** (`server/`): Node/Express-less native `http` server with JSON file DB.
-- **Google-only auth**: `/api/auth/google` verifies Google ID token server-side (no GitHub/other OAuth).
-- **Quota + plans** (strict):
-  - **Free (₹0):** 2 websites per month to try the platform.
-  - **Plus (₹49/month):** up to 5 websites per month.
-  - **Pro (₹249/month):** minimum 20 websites per month.
-- **Billing flow**: Razorpay monthly subscriptions, server-side subscription verification, raw-body signed webhooks with event deduplication, renewal tracking, and end-of-period cancellation. Mock checkout is development-only; production checkout stays disabled until every Razorpay setting is present.
-- **Generation stack**: Node.js runs the platform and generator; Python post-processes generated HTML/CSS/JS with motion polish, scroll progress, and an accessible back-to-top control. Exports use standard browser files, so customers do not need Python or Java installed.
+> **Live status:** The application is not deployed yet. This repository holds the source. Forge needs a Node.js host and persistent storage; GitHub Pages cannot run its server or customer database.
+
+## What Forge does
+
+- Generate landing pages, portfolios, business sites, showcases, and interactive UI concepts.
+- Preview and refine saved projects in a Google-only account.
+- Edit or export the generated HTML, CSS, and JavaScript.
+- Enforce monthly website quotas on the server.
+- Offer the following INR monthly plans:
+
+| Plan | Price | New websites |
+| --- | ---: | ---: |
+| Free | ₹0/month | 2/month |
+| Plus | ₹49/month | Up to 5/month |
+| Pro | ₹249/month | 20/month |
+
+Razorpay subscriptions and OpenAI generation are optional integrations. They stay disabled or use local fallback behavior until their required configuration is supplied. See [setup](#run-locally) and [deployment](#deployment).
+
+## Product preview
+
+The landing page includes an interactive prompt preview, feature overview, monthly pricing, and Google sign-in. After sign-in, the dashboard provides a builder prompt, responsive preview controls, project management, refine, and code export.
 
 ## Run locally
-```bash
+
+Requirements: Node.js 20 or newer and Python 3 for the optional generated-site polish step. Forge uses Node's built-in server and has no npm package dependencies.
+
+```powershell
 cd ai-webbuilder
-npm install   # no deps required; keeps npm happy
-$env:GOOGLE_CLIENT_ID="YOUR_GOOGLE_OAUTH_WEB_CLIENT_ID"   # PowerShell
-# optional: $env:BASE_URL="http://localhost:3000"
+Copy-Item .env.example .env
 npm start
-# open http://localhost:3000
 ```
 
-### Google sign-in setup (required for real auth)
-1. Create a Google OAuth 2.0 **Web application** client in Google Cloud Console.
-2. Add authorized JavaScript origin: `http://localhost:3000` (and your production domain).
-3. Set `GOOGLE_CLIENT_ID` env var to the client ID.
-4. The server verifies tokens via `https://oauth2.googleapis.com/tokeninfo` and enforces `aud` + verified email.
+Open `http://localhost:3000`. Without a Google OAuth client, local development sign-in is available for testing. To enable Google sign-in, set `GOOGLE_CLIENT_ID` in your local environment or `.env`. Add `http://localhost:3000` as an authorized JavaScript origin in Google Cloud.
 
-> Dev note: when `GOOGLE_CLIENT_ID` is not set, the UI exposes a local-only dev sign-in to test flows. Production should always set `GOOGLE_CLIENT_ID`.
+Never commit `.env`, `data/db.json`, API keys, OAuth credentials, or user-generated projects. `.gitignore` excludes local secrets and runtime data. On a deployed host, configure credentials in its secret/environment settings.
+
+## How it works
+
+```mermaid
+flowchart LR
+  V[Visitor] --> UI[Forge web app]
+  UI --> API[Node.js API]
+  API --> AUTH[Google-only sign-in]
+  API --> DB[JSON file database]
+  API --> GEN[Website generator]
+  GEN --> AI[Optional OpenAI API]
+  GEN --> OUT[HTML + CSS + JavaScript]
+  API --> PAY[Optional Razorpay subscriptions]
+```
 
 ## Project structure
-```
-ai-webbuilder/
-  server/
-    index.js       # HTTP server + API routes
-    auth.js        # Google-only auth, sessions, plan state
-    db.js          # JSON DB (users/sessions/subscriptions/transactions/projects/usage)
-    plans.js       # Plan definitions (Free/Plus/Pro) + quotas
-    quota.js       # Quota enforcement (monthly) + usage summary
-    billing.js     # Razorpay subscription/webhook adapter + development mock
-    generator.js   # Prompt -> HTML/CSS/JS site generator, invokes Python enhancement
-    enhance.py     # Python motion and scroll-control post-processor
-  public/
-    index.html     # Marketing/landing + pricing + demo + Google sign-in
-    styles.css     # Platform styles + animations
-    app.js         # Landing logic (auth, pricing, demo)
-    dashboard.html # Builder workspace
-    dashboard.js   # Builder logic (generate/refine/export/quota/billing)
-  data/
-    db.json        # created at runtime
+
+```text
+public/       Landing page, dashboard, browser preview
+server/       HTTP API, Google auth, quotas, billing, generator
+scripts/      Local environment helper
+data/         Runtime database (created locally; never commit)
 ```
 
-## API (core)
-- `POST /api/auth/google` — Google credential -> session (Google-only). Blocks other auth paths.
-- `GET /api/auth/me` — current user + usage + subscription.
-- `POST /api/billing/checkout` — create checkout for Plus/Pro (INR).
-- `POST /api/billing/razorpay/verify` — verify an authenticated subscription and activate its plan.
-- `POST /api/billing/razorpay/webhook` — verify raw Razorpay signatures, deduplicate events, and track renewals/cancellations.
-- `GET /api/billing/mock-checkout?txn=...` — development-only simulated checkout.
-- `GET /api/usage` — remaining quota.
-- `POST /api/projects/generate` — enforce quota, generate site, record usage.
-- `PUT /api/projects/:id` — save edits.
-- `POST /api/projects/:id/refine` — apply refinement instruction.
-- `GET /api/projects/:id/export` — download HTML/CSS/JS.
+## Deployment
 
-## Configure Razorpay subscriptions
-Create monthly plans in Razorpay for exactly ₹49 and ₹249, then set the plan IDs plus live API and webhook credentials in the deployment environment. Configure the webhook URL as `/api/billing/razorpay/webhook`; keep all secrets outside GitHub. The server checks plan amount/currency/frequency, verifies checkout signatures against its stored subscription, and activates quotas only after Razorpay confirms the subscription. Production checkout is disabled when setup is incomplete.
+GitHub is the source-code home and can automate deployments. It does not run this application by itself. GitHub Pages publishes static files; it cannot run Forge's Node.js server, Google sessions, generation API, or database. GitHub also says Pages is not intended for commercial SaaS hosting.
 
-## Notes on quotas
-- Free: 2 websites per month — enforced per monthly period (resets monthly).
-- Plus: 5/month, Pro: 20/month — enforced per billing period key; resets on renewal (monthly).
-- Quota is checked before generation; usage is recorded on successful generation.
+To launch the full app, connect this repository to a Node.js host that provides persistent storage for `data/db.json` (or replace it with a managed database). Configure `PORT`, `BASE_URL`, `GOOGLE_CLIENT_ID`, and any optional provider credentials in the host's protected settings. Add the production HTTPS origin to Google OAuth. Do not put secrets in GitHub source or issue reports.
 
-## Google sign-in
-Set `GOOGLE_CLIENT_ID` in the deployment environment. Configure the Google OAuth web client with the deployed HTTPS origin and keep OAuth consent screen, privacy policy, and production publishing settings current. Never commit `.env` or credential files.
+The current JSON database is suitable for a small local prototype. Before serving real customers, move user, project, subscription, and usage records to a persistent production database and configure backups.
 
-## Publishing
-This repository contains the Forge application source. GitHub Pages only publishes static files and does not run this Node.js server, account sessions, generation, or billing. GitHub also says Pages is not intended for a commercial SaaS service. Deploy the full app to a Node.js host with persistent storage for `data/db.json`; configure `BASE_URL`, `GOOGLE_CLIENT_ID`, and provider credentials in that host's secret settings. Configure Google OAuth to allow the final HTTPS origin. Do not publish `.env`, `data/db.json`, or user-generated projects.
-## Verification checklist
-- [x] Set `GOOGLE_CLIENT_ID` and confirm only Google sign-in works (other `/api/auth/*` blocked).
-- [ ] Create 2 sites on Free -> 3rd is blocked with upgrade message.
-- [ ] Complete Plus checkout -> quota shows 5/month; Pro -> 20/month.
-- [ ] Generate landing/portfolio/business/showcase/interactive types; confirm preview + export.
-- [ ] Refine a project and confirm preview updates.
-- [ ] Confirm animations respect `prefers-reduced-motion`.
+## API overview
 
+- `POST /api/auth/google` — verify Google ID token and create session.
+- `GET /api/auth/me` — current user and quota summary.
+- `POST /api/projects/generate` — enforce quota and generate a website.
+- `PUT /api/projects/:id` and `POST /api/projects/:id/refine` — save and refine a project.
+- `GET /api/projects/:id/export` — export site code.
+- `POST /api/billing/checkout` — create Plus or Pro checkout when billing is configured.
+- `POST /api/billing/razorpay/webhook` — verify and process Razorpay subscription events.
 
-### Accessibility and motion update (2026-12-10)
-- Landing and generated pages keep content visible without JavaScript and add visible keyboard focus styles; the platform includes a skip-to-content link.
-- Motion should respect prefers-reduced-motion and should not hide core information.
+## Contributing and licensing
 
+Issues and pull requests are welcome. Please do not include credentials, customer data, or private generated projects in reports. No license has been selected yet, so public visibility does not grant permission to reuse or redistribute the code. A license can be added when the project owner chooses one.
+
+## Security
+
+Do not report secrets in public issues. Rotate any credential that is accidentally exposed and report security concerns through GitHub's private vulnerability reporting when enabled for this repository.

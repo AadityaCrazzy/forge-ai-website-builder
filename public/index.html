@@ -1,0 +1,286 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Forge — Build websites with AI</title>
+  <meta name="description" content="Describe your idea and Forge builds a clean, animated website in HTML, CSS, and JavaScript. Start free, upgrade when you're ready." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav wrap">
+      <a class="brand" href="/"><span class="brand-mark"></span>Forge</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="#how">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="/dashboard.html" class="nav-muted" id="navDashboard" style="display:none">Dashboard</a>
+        <div id="authArea" class="auth-area">
+          <button class="btn btn-primary btn-small" id="openAuthBtn">Sign in with Google</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- HERO -->
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <p class="eyebrow reveal">The AI website builder that feels handcrafted</p>
+        <h1 class="reveal" style="--d:.05s">Describe it. <span class="ink-brand">Watch it build.</span></h1>
+        <p class="lead reveal" style="--d:.1s">Forge turns a simple idea into a clean, responsive website — with smooth animations, real code, and a live preview you can refine. Built for creators who want to move fast without looking generic.</p>
+        <div class="actions reveal" style="--d:.15s">
+          <button class="btn btn-primary" id="heroCta">Build my website free</button>
+          <a class="btn btn-ghost" href="#demo">See it in action</a>
+        </div>
+        <div class="trust-row reveal" style="--d:.2s">
+          <span class="trust-pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2"/></svg>Google sign-in only</span>
+          <span class="trust-pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l3 7 7 .5-5.5 4.5 2 7.5-6.5-4.3L5.5 21.5 7.5 14 2 9.5 9 9l3-7z" stroke="currentColor" stroke-width="2"/></svg>Clean HTML/CSS/JS</span>
+          <span class="trust-pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="currentColor" stroke-width="2"/></svg>Live in seconds</span>
+        </div>
+      </div>
+      <div class="hero-visual reveal" style="--d:.12s">
+        <div class="builder-mock">
+          <div class="mock-top">
+            <div class="dots"><span></span><span></span><span></span></div>
+            <div class="mock-title">forge / new-website</div>
+            <div class="mock-badge">Live preview</div>
+          </div>
+          <div class="mock-body">
+            <div class="mock-prompt">
+              <div class="mock-label">Your prompt</div>
+              <div class="mock-input">A warm landing page for a coffee subscription, friendly and modern.</div>
+              <div class="mock-generate"><span class="spark"></span>Generating...</div>
+            </div>
+            <div class="mock-preview">
+              <div class="mp-nav"><span class="mp-brand"></span><span class="mp-link"></span><span class="mp-link short"></span></div>
+              <div class="mp-hero">
+                <div class="mp-line big"></div>
+                <div class="mp-line mid"></div>
+                <div class="mp-line small"></div>
+                <div class="mp-btn"></div>
+              </div>
+              <div class="mp-cards"><div></div><div></div><div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="float-note note-a">✨ Responsive by default</div>
+        <div class="float-note note-b">⚡ Export clean code</div>
+      </div>
+    </section>
+
+    <!-- SOCIAL PROOF STRIP -->
+    <div class="strip">
+      <div class="wrap strip-inner">
+        <span>Landing pages</span><span class="sep">✦</span>
+        <span>Portfolios</span><span class="sep">✦</span>
+        <span>Business sites</span><span class="sep">✦</span>
+        <span>Showcases</span><span class="sep">✦</span>
+        <span>Interactive UIs</span>
+      </div>
+    </div>
+
+    <!-- DEMO -->
+    <section id="demo" class="section">
+      <div class="wrap demo-layout">
+        <div class="demo-copy reveal">
+          <p class="eyebrow">See the magic</p>
+          <h2 class="section-title">From words to a real website.</h2>
+          <p class="muted">Type what you need. Pick a style. Forge generates a complete site with layout, copy, animations, and code you actually own.</p>
+          <ul class="checklist">
+            <li>Multi-section layouts with scroll motion</li>
+            <li>Mobile-friendly from the start</li>
+            <li>Edit the code or refine with a prompt</li>
+            <li>Export HTML, CSS, and JS anytime</li>
+          </ul>
+          <button class="btn btn-primary" id="demoCta">Try it free</button>
+        </div>
+        <div class="demo-interactive reveal" style="--d:.1s">
+          <div class="demo-card">
+            <label class="demo-label" for="demoPrompt">Describe your website</label>
+            <textarea id="demoPrompt" rows="3" placeholder="A sleek portfolio for a photographer, dark theme with big images...">A sleek landing page for a fitness coaching app with bold energy.</textarea>
+            <div class="demo-row">
+              <select id="demoType" class="select">
+                <option value="landing">Landing page</option>
+                <option value="portfolio">Portfolio</option>
+                <option value="business">Business site</option>
+                <option value="showcase">Showcase</option>
+                <option value="interactive">Interactive UI</option>
+              </select>
+              <button class="btn btn-primary" id="demoGenerate">Generate preview</button>
+            </div>
+            <p class="demo-note" id="demoNote">Sign in with Google to generate and save your site.</p>
+          </div>
+          <div class="demo-preview-frame">
+            <div class="frame-top"><span class="dots"><span></span><span></span><span></span></span><span class="frame-label">Preview</span></div>
+            <iframe id="demoFrame" title="Website preview" sandbox="allow-scripts"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how" class="section section-alt">
+      <div class="wrap">
+        <p class="eyebrow reveal">How it works</p>
+        <h2 class="section-title reveal">Three steps to a site you're proud of.</h2>
+        <div class="steps">
+          <div class="step reveal">
+            <div class="step-num">1</div>
+            <h3>Describe your idea</h3>
+            <p>Tell Forge what you're building — a product, a portfolio, a business, anything. Pick a site type and set the vibe.</p>
+          </div>
+          <div class="step reveal" style="--d:.08s">
+            <div class="step-num">2</div>
+            <h3>Watch it come to life</h3>
+            <p>Forge generates a complete, responsive website with clean sections, smooth motion, and copy you can keep or tweak.</p>
+          </div>
+          <div class="step reveal" style="--d:.16s">
+            <div class="step-num">3</div>
+            <h3>Refine and export</h3>
+            <p>Make edits, refine with prompts, and export real HTML, CSS, and JS. Your code, your site.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="section">
+      <div class="wrap">
+        <p class="eyebrow reveal">Why Forge</p>
+        <h2 class="section-title reveal">Built for quality, not just speed.</h2>
+        <div class="feature-grid">
+          <article class="feature-card reveal">
+            <div class="f-icon">✦</div>
+            <h3>Distinctive by design</h3>
+            <p>Thoughtful typography, color, and layout — so your site doesn't look like everyone else's.</p>
+          </article>
+          <article class="feature-card reveal" style="--d:.05s">
+            <div class="f-icon">◈</div>
+            <h3>Smooth, tasteful motion</h3>
+            <p>Scroll reveals, micro-interactions, and hover states that feel alive but never get in the way.</p>
+          </article>
+          <article class="feature-card reveal" style="--d:.1s">
+            <div class="f-icon">⌘</div>
+            <h3>Real, clean code</h3>
+            <p>Exportable HTML, CSS, and JavaScript. No lock-in, no mystery blobs — just code you can read and own.</p>
+          </article>
+          <article class="feature-card reveal" style="--d:.15s">
+            <div class="f-icon">☰</div>
+            <h3>Multiple site types</h3>
+            <p>Landing pages, portfolios, business sites, showcases, and interactive UIs from one builder.</p>
+          </article>
+          <article class="feature-card reveal" style="--d:.2s">
+            <div class="f-icon">↻</div>
+            <h3>Iterate in place</h3>
+            <p>Refine with follow-up prompts or edit the code directly. Preview updates instantly.</p>
+          </article>
+          <article class="feature-card reveal" style="--d:.25s">
+            <div class="f-icon">₹</div>
+            <h3>Simple monthly pricing</h3>
+            <p>Start free, upgrade when you need more. Clear plans in INR, no confusing credits.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="pricing" class="section section-alt">
+      <div class="wrap">
+        <p class="eyebrow reveal">Pricing</p>
+        <h2 class="section-title reveal">Simple plans. Real value.</h2>
+        <p class="muted reveal pricing-lead">Start free to test the builder. Upgrade when you're ready to create more. All prices in INR, billed monthly.</p>
+        <div class="pricing-grid" id="pricingGrid">
+          <!-- rendered by JS -->
+        </div>
+        <p class="pricing-note reveal">All plans include Google sign-in, live preview, and clean code export. You can upgrade, downgrade, or cancel anytime.</p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section">
+      <div class="wrap faq-layout">
+        <div class="reveal">
+          <p class="eyebrow">Good to know</p>
+          <h2 class="section-title">Questions, answered.</h2>
+        </div>
+        <div class="faq-list reveal" style="--d:.08s">
+          <details class="faq-item">
+            <summary>Do I need to know how to code?</summary>
+            <p>No. Describe what you want and Forge builds it. If you do know code, you can edit and export the HTML, CSS, and JS directly.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How do I sign in?</summary>
+            <p>With your Google account. It's the only sign-in method — simple and secure, no extra passwords to remember.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What counts as a website?</summary>
+            <p>Each time you generate a new website project, it counts toward your plan's quota. Editing and refining an existing project doesn't use a new slot.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I cancel or change plans?</summary>
+            <p>Yes. You can upgrade, downgrade, or cancel from your dashboard. Monthly plans renew every month and your quota refreshes with each billing period.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final-cta">
+      <div class="wrap final-cta-inner reveal">
+        <h2>Ready to build something real?</h2>
+        <p>Start free. Make your first website in minutes.</p>
+        <button class="btn btn-primary btn-large" id="finalCta">Start building with Google</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>
+        <div class="brand"><span class="brand-mark"></span>Forge</div>
+        <p class="footer-tag">AI websites, beautifully made.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#pricing">Pricing</a>
+        <a href="#features">Features</a>
+        <a href="/dashboard.html">Dashboard</a>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p>© <span id="year"></span> Forge. Built with care.</p>
+      <p class="muted small">Payments shown in INR (₹). Google sign-in only.</p>
+    </div>
+  </footer>
+
+  <!-- AUTH MODAL -->
+  <div class="modal" id="authModal" aria-hidden="true">
+    <div class="modal-backdrop" id="authBackdrop"></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="modal-close" id="authClose" aria-label="Close">×</button>
+      <p class="eyebrow">Welcome to Forge</p>
+      <h2 id="authTitle" class="modal-title">Sign in to start building</h2>
+      <p class="muted">Use your Google account to create and save your websites. We only support Google sign-in.</p>
+      <div class="google-btn-wrap">
+        <div id="googleSignInBtn"></div>
+        <p class="muted small" id="googleConfigNote" style="display:none;margin-top:12px;">Google sign-in isn't configured on this server yet. Add a <code>GOOGLE_CLIENT_ID</code> to enable it. (A local dev sign-in is available below when running locally.)</p>
+        <div id="devSignIn" style="display:none;margin-top:16px;">
+          <label class="demo-label">Local dev sign-in (email)</label>
+          <input id="devEmail" class="input" type="email" placeholder="you@example.com" />
+          <button class="btn btn-primary" id="devSignInBtn" style="margin-top:10px;width:100%;">Continue (dev only)</button>
+        </div>
+      </div>
+      <p class="muted small" style="margin-top:16px;">By continuing, you agree to build great things.</p>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

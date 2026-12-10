@@ -1,0 +1,171 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard — Forge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav wrap">
+      <a class="brand" href="/"><span class="brand-mark"></span>Forge</a>
+      <div class="nav-links" style="display:flex;position:static;padding:0;border:none;box-shadow:none;flex-direction:row;">
+        <a href="/">Home</a>
+        <a href="/#pricing">Pricing</a>
+        <div id="authArea" class="auth-area"></div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="dash-main wrap">
+    <div class="dash-hero">
+      <div>
+        <p class="eyebrow">Your workspace</p>
+        <h1 id="welcomeTitle">Build something new.</h1>
+        <p class="muted" id="welcomeSub">Describe your idea, generate a site, and refine it until it feels right.</p>
+      </div>
+      <div id="planBadgeArea"></div>
+    </div>
+
+    <div id="paymentBanner" style="display:none;margin-bottom:20px;padding:14px 18px;background:#eaf6ef;border:1px solid #cde8d8;border-radius:12px;color:#256b45;font-weight:500;"></div>
+
+    <div class="quota-bar-wrap">
+      <div class="quota-top">
+        <div class="quota-label">Website quota</div>
+        <div class="quota-numbers"><strong id="quotaUsed">0</strong> <span id="quotaOf">of 0 used</span></div>
+      </div>
+      <div class="quota-track"><div class="quota-fill" id="quotaFill"></div></div>
+      <div class="quota-meta">
+        <span id="quotaPlan">Plan: —</span>
+        <span id="quotaRemaining">— remaining</span>
+        <span id="quotaReset">—</span>
+      </div>
+      <div class="quota-warn" id="quotaWarn"></div>
+    </div>
+
+    <div class="builder-workspace">
+      <div class="builder-panel">
+        <h2 class="panel-title">Create a website</h2>
+        <div class="field">
+          <label for="siteType">Website type</label>
+          <select id="siteType">
+            <option value="landing">Landing page</option>
+            <option value="portfolio">Portfolio</option>
+            <option value="business">Business site</option>
+            <option value="showcase">Showcase / scrolling story</option>
+            <option value="interactive">Interactive UI</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="siteName">Name (optional)</label>
+          <input id="siteName" type="text" placeholder="My awesome site" />
+        </div>
+        <div class="field">
+          <label for="sitePrompt">Describe your website</label>
+          <textarea id="sitePrompt" rows="6" placeholder="Example: A modern landing page for a mobile app that helps people track habits. Friendly, clean, with a green accent and a clear sign-up call to action."></textarea>
+        </div>
+        <div class="builder-actions">
+          <button class="btn btn-primary" id="generateBtn">Generate website</button>
+        </div>
+        <p class="gen-note" id="genNote"></p>
+
+        <hr style="border:none;border-top:1px solid #ece7e0;margin:22px 0;" />
+        <h2 class="panel-title">Refine current site</h2>
+        <div class="field">
+          <label for="refineInput">Refinement instruction</label>
+          <textarea id="refineInput" rows="3" placeholder="e.g. Make it darker, use a blue brand color, shorten the hero..."></textarea>
+        </div>
+        <div class="builder-actions">
+          <button class="btn btn-ghost" id="refineBtn">Apply refinement</button>
+        </div>
+        <p class="gen-note" id="refineNote"></p>
+      </div>
+
+      <div class="preview-panel">
+        <div class="preview-top">
+          <div class="preview-top-left">
+            <span class="dots"><span></span><span></span><span></span></span>
+            <span class="preview-title" id="previewTitle">No site selected</span>
+          </div>
+          <div class="preview-actions">
+            <div class="device-switcher" role="group" aria-label="Preview size">
+              <button class="btn-tool device-size active" type="button" data-width="100%" aria-pressed="true" aria-label="Desktop preview">Desktop</button>
+              <button class="btn-tool device-size" type="button" data-width="768px" aria-pressed="false" aria-label="Tablet preview">Tablet</button>
+              <button class="btn-tool device-size" type="button" data-width="390px" aria-pressed="false" aria-label="Mobile preview">Mobile</button>
+            </div>
+            <button class="btn-tool" id="openCodeBtn">View code</button>
+            <button class="btn-tool" id="exportBtn">Export</button>
+            <button class="btn-tool" id="deleteBtn" style="color:#c0392b;">Delete</button>
+          </div>
+        </div>
+        <div class="preview-frame-wrap" id="previewWrap">
+          <div class="empty-preview" id="emptyPreview">
+            <div class="big-icon">✦</div>
+            <p><strong>Your preview will appear here.</strong></p>
+            <p class="muted small" style="max-width:320px;">Describe your website on the left and hit Generate. You’ll get a live, editable site.</p>
+          </div>
+          <iframe id="previewFrame" title="Site preview" sandbox="allow-scripts" style="display:none;"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <section class="projects-section">
+      <div class="projects-head">
+        <div>
+          <p class="eyebrow">Your websites</p>
+          <h2 style="margin-bottom:0;">Projects</h2>
+        </div>
+        <button class="btn btn-ghost btn-small" id="refreshProjects">Refresh</button>
+      </div>
+      <div id="projectsGrid" class="projects-grid">
+        <div class="empty-projects">Loading projects...</div>
+      </div>
+    </section>
+
+    <section class="billing-section">
+      <div class="projects-head">
+        <div>
+          <p class="eyebrow">Plan & billing</p>
+          <h2 style="margin-bottom:0;">Manage your plan</h2>
+        </div>
+      </div>
+      <div class="billing-grid">
+        <div class="billing-card">
+          <h3>Current plan</h3>
+          <div id="currentPlanInfo" class="muted">Loading...</div>
+          <div id="planActions" style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;"></div>
+        </div>
+        <div class="billing-card">
+          <h3>Recent transactions</h3>
+          <ul class="tx-list" id="txList"><li class="muted">Loading...</li></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Code modal -->
+  <div class="modal" id="codeModal" aria-hidden="true">
+    <div class="modal-backdrop" id="codeBackdrop"></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="codeTitle" style="max-width:960px;">
+      <button class="modal-close" id="codeClose" aria-label="Close">×</button>
+      <p class="eyebrow">Exportable code</p>
+      <h2 id="codeTitle" class="modal-title" style="font-size:1.6rem;">Project code</h2>
+      <div class="code-tabs">
+        <button class="code-tab active" data-tab="html">index.html</button>
+        <button class="code-tab" data-tab="css">styles.css</button>
+        <button class="code-tab" data-tab="js">script.js</button>
+      </div>
+      <pre class="code-block" id="codeBlock"></pre>
+      <div style="margin-top:14px;display:flex;gap:10px;">
+        <button class="btn btn-ghost btn-small" id="copyCodeBtn">Copy</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/dashboard.js"></script>
+</body>
+</html>

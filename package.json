@@ -1,24 +1,28 @@
 {
-    "name":  "forge-ai-webbuilder",
-    "version":  "0.1.0",
-    "description":  "Prompt-to-website builder with responsive previews, editable exports, Google-only auth, and monthly INR plans.",
-    "main":  "server/index.js",
-    "scripts":  {
-                    "test":  "echo \"Error: no test specified\" \u0026\u0026 exit 1",
-                    "start":  "node server/index.js",
-                    "dev":  "node --watch server/index.js",
-                    "set-env":  "node scripts/set-env.mjs"
-                },
-    "keywords":  [
-                     "ai-website-builder",
-                     "website-generator",
-                     "responsive-design",
-                     "google-auth",
-                     "html-css-javascript",
-                     "razorpay"
-                 ],
-    "author":  "",
-    "license":  "ISC",
-    "type":  "module",
-    "private":  true
+  "name": "forge-ai-webbuilder",
+  "version": "0.1.0",
+  "description": "Prompt-to-website builder with responsive previews, editable exports, Google-only auth, and monthly INR plans.",
+  "main": "server/index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "set-env": "node scripts/set-env.mjs",
+    "check": "node scripts/design-check.mjs && node scripts/ui-check.mjs"
+  },
+  "keywords": [
+    "ai-website-builder",
+    "website-generator",
+    "responsive-design",
+    "google-auth",
+    "html-css-javascript",
+    "razorpay"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "puppeteer-core": "^23.11.1"
+  }
 }

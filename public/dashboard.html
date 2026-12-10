@@ -83,6 +83,33 @@
           <button class="btn btn-ghost" id="refineBtn">Apply refinement</button>
         </div>
         <p class="gen-note" id="refineNote"></p>
+
+        <hr style="border:none;border-top:1px solid #ece7e0;margin:22px 0;" />
+        <h2 class="panel-title">Theme studio</h2>
+        <p class="theme-hint" id="themeHint">Open a website to restyle it. Changes save automatically.</p>
+        <div id="themeStudio" class="theme-studio" aria-disabled="true">
+          <div class="field">
+            <label>Palette</label>
+            <div id="paletteSwatches" class="swatches" role="group" aria-label="Colour palettes"></div>
+          </div>
+          <div class="field">
+            <label for="fontSelect">Typography</label>
+            <select id="fontSelect"></select>
+          </div>
+          <div class="field">
+            <label for="radiusRange">Corners <span id="radiusValue" class="muted">14px</span></label>
+            <input id="radiusRange" type="range" min="0" max="28" step="2" value="14" />
+          </div>
+          <div class="field theme-inline">
+            <label class="check"><input type="checkbox" id="darkToggle" /> Dark theme</label>
+            <label class="check check-color"><span>Brand</span><input type="color" id="brandColor" value="#1f5bd6" /></label>
+          </div>
+          <div class="builder-actions" style="margin-bottom:0;">
+            <button class="btn btn-ghost btn-small" id="undoTheme" disabled>Undo</button>
+            <button class="btn btn-ghost btn-small" id="redoTheme" disabled>Redo</button>
+            <span id="themeStatus" class="gen-note" style="margin:0;"></span>
+          </div>
+        </div>
       </div>
 
       <div class="preview-panel">

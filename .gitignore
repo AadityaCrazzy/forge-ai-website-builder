@@ -3,6 +3,7 @@
 !.env.example
 data/
 node_modules/
+.preview/
 *.log
 __pycache__/
 *.py[cod]

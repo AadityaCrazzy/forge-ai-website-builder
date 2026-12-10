@@ -72,14 +72,11 @@ function renderProjects() {
   grid.querySelectorAll('[data-id]').forEach(el => el.addEventListener('click', () => openProject(el.getAttribute('data-id'))));
 }
 
-function showPreview(project) {
-  currentProject = project;
-  $('#previewTitle').textContent = project ? project.name : 'No site selected';
+function renderPreviewFrame(project) {
   const frame = $('#previewFrame');
   const empty = $('#emptyPreview');
   if (!project) {
     frame.style.display = 'none'; empty.style.display = 'flex'; frame.srcdoc = '';
-    renderProjects();
     return;
   }
   const doc = project.html
@@ -88,6 +85,17 @@ function showPreview(project) {
   frame.srcdoc = doc;
   frame.style.display = 'block';
   empty.style.display = 'none';
+}
+
+function showPreview(project) {
+  if (!project || !currentProject || currentProject.id !== project.id) {
+    themeUndo = [];
+    themeRedo = [];
+  }
+  currentProject = project;
+  $('#previewTitle').textContent = project ? project.name : 'No site selected';
+  renderPreviewFrame(project);
+  syncThemeUI();
   renderProjects();
 }
 
@@ -269,6 +277,249 @@ async function refine() {
   }
 }
 
+// ---- Theme studio ----
+const FONT_OPTIONS = {
+  editorial: { label: 'Fraunces + Inter', heading: '"Fraunces", Georgia, serif', body: '"Inter", system-ui, sans-serif', google: 'Fraunces:opsz,wght@9..144,500;600;700&family=Inter:wght@400;500;600' },
+  modern:    { label: 'Space Grotesk + Inter', heading: '"Space Grotesk", system-ui, sans-serif', body: '"Inter", system-ui, sans-serif', google: 'Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600' },
+  classic:   { label: 'Libre Baskerville + Source Sans', heading: '"Libre Baskerville", Georgia, serif', body: '"Source Sans 3", system-ui, sans-serif', google: 'Libre+Baskerville:wght@400;700&family=Source+Sans+3:wght@400;500;600' },
+  display:   { label: 'Syne + Manrope', heading: '"Syne", system-ui, sans-serif', body: '"Manrope", system-ui, sans-serif', google: 'Syne:wght@600;700;800&family=Manrope:wght@400;500;600' },
+  grotesk:   { label: 'Bricolage + Inter', heading: '"Bricolage Grotesque", system-ui, sans-serif', body: '"Inter", system-ui, sans-serif', google: 'Bricolage+Grotesque:opsz,wght@12..96,500;600;700&family=Inter:wght@400;500;600' },
+  warm:      { label: 'Instrument Serif + Work Sans', heading: '"Instrument Serif", Georgia, serif', body: '"Work Sans", system-ui, sans-serif', google: 'Instrument+Serif:ital@0;1&family=Work+Sans:wght@400;500;600' }
+};
+
+const THEME_PRESETS = [
+  { id: 'ember', name: 'Ember',
+    light: { bg: '#fbf7f2', surface: '#ffffff', ink: '#241a15', muted: '#6f625a', brand: '#b8432b', brand2: '#e39a3b', accent: '#2f7d5c' },
+    dark:  { bg: '#141110', surface: '#1d1917', ink: '#f6efe7', muted: '#b3a69a', brand: '#e0653f', brand2: '#e9b45c', accent: '#6fae8d' } },
+  { id: 'harbor', name: 'Harbor',
+    light: { bg: '#f5f8fc', surface: '#ffffff', ink: '#101d2e', muted: '#5c6c82', brand: '#1f5bd6', brand2: '#38bdd8', accent: '#f0a02a' },
+    dark:  { bg: '#0b1220', surface: '#121b2b', ink: '#eaf1ff', muted: '#9fb0c9', brand: '#4d8bff', brand2: '#58cfe4', accent: '#f0b04a' } },
+  { id: 'grove', name: 'Grove',
+    light: { bg: '#f6faf5', surface: '#ffffff', ink: '#17271b', muted: '#5a7261', brand: '#26724a', brand2: '#8cc152', accent: '#d98324' },
+    dark:  { bg: '#0d1511', surface: '#15201a', ink: '#eaf5ec', muted: '#a2b8a8', brand: '#4faa78', brand2: '#a5d06a', accent: '#e0a052' } },
+  { id: 'violet', name: 'Violet',
+    light: { bg: '#f7f6ff', surface: '#ffffff', ink: '#171425', muted: '#665f80', brand: '#5b3fd6', brand2: '#7fd6c2', accent: '#e06a9a' },
+    dark:  { bg: '#0c0a16', surface: '#151223', ink: '#f0edff', muted: '#a49bc4', brand: '#8b6bff', brand2: '#57e0c0', accent: '#ff87b7' } },
+  { id: 'bloom', name: 'Bloom',
+    light: { bg: '#fdf6f6', surface: '#ffffff', ink: '#2a1a20', muted: '#7a6168', brand: '#b23a5b', brand2: '#e08a9b', accent: '#4f6b8a' },
+    dark:  { bg: '#170f12', surface: '#21161a', ink: '#fbeef1', muted: '#c2a3ab', brand: '#e06a87', brand2: '#f0a7b6', accent: '#8fa9c9' } },
+  { id: 'sand', name: 'Sand',
+    light: { bg: '#faf7f1', surface: '#ffffff', ink: '#26221b', muted: '#6f6a5e', brand: '#8a6a3f', brand2: '#c7a76a', accent: '#3f5f52' },
+    dark:  { bg: '#15120d', surface: '#1f1a14', ink: '#f6efe2', muted: '#c4b6a2', brand: '#d3a86f', brand2: '#e6cc95', accent: '#87a596' } }
+];
+
+let themeUndo = [];
+let themeRedo = [];
+let themeSaveTimer = null;
+
+function cssVar(css, name) {
+  const m = String(css).match(new RegExp('--' + name + ':\\s*([^;]+);'));
+  return m ? m[1].trim() : '';
+}
+function setVar(css, name, value) {
+  const re = new RegExp('--' + name + ':\\s*[^;]+;');
+  if (re.test(css)) return css.replace(re, `--${name}: ${value};`);
+  if (css.includes(':root {')) return css.replace(':root {', `:root {\n  --${name}: ${value};`);
+  return css;
+}
+function currentDark(project) {
+  return /<html[^>]*class="[^"]*theme-dark/.test(project.html);
+}
+function setStatus(text, kind) {
+  const el = $('#themeStatus');
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'gen-note' + (kind ? ' ' + kind : '');
+}
+function updateThemeButtons() {
+  const undo = $('#undoTheme');
+  const redo = $('#redoTheme');
+  if (undo) undo.disabled = !themeUndo.length;
+  if (redo) redo.disabled = !themeRedo.length;
+}
+function renderSwatches() {
+  const wrap = $('#paletteSwatches');
+  if (!wrap) return;
+  wrap.innerHTML = THEME_PRESETS.map(p => `
+    <button class="swatch" type="button" data-preset="${p.id}" title="${esc(p.name)} palette" aria-label="${esc(p.name)} palette"
+      style="--s1:${p.light.brand};--s2:${p.light.brand2}"></button>`).join('');
+  wrap.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const preset = THEME_PRESETS.find(p => p.id === btn.getAttribute('data-preset'));
+      if (!preset || !currentProject) return;
+      applyTheme(project => {
+        const tokens = currentDark(project) ? preset.dark : preset.light;
+        applyTokens(project, tokens);
+      }, preset.id);
+    });
+  });
+}
+function renderFontOptions() {
+  const select = $('#fontSelect');
+  if (!select) return;
+  select.innerHTML = Object.entries(FONT_OPTIONS).map(([id, f]) => `<option value="${id}">${esc(f.label)}</option>`).join('');
+}
+function applyTokens(project, tokens) {
+  const map = { bg: 'bg', surface: 'surface', ink: 'ink', muted: 'muted', brand: 'brand', brand2: 'brand-2', accent: 'accent' };
+  for (const [key, cssName] of Object.entries(map)) {
+    if (tokens[key]) project.css = setVar(project.css, cssName, tokens[key]);
+  }
+  project.html = project.html.replace(/<meta name="theme-color" content="[^"]*"/, `<meta name="theme-color" content="${tokens.brand || '#1f5bd6'}"`);
+}
+function setDarkClass(project, dark) {
+  project.html = project.html.replace(/<html([^>]*)>/i, (match, attrs) => {
+    let out = attrs.replace(/\btheme-(dark|light)\b/g, '').replace(/\s+/g, ' ').trim();
+    if (/class="/.test(out)) out = out.replace(/class="([^"]*)"/, (m, cls) => `class="${(cls.trim() + ' theme-' + (dark ? 'dark' : 'light')).trim()}"`);
+    else out = (out ? out + ' ' : '') + `class="theme-${dark ? 'dark' : 'light'}"`;
+    return `<html ${out.replace(/^\s+|\s+$/g, '')}>`;
+  });
+}
+function applyTheme(mutator, presetId) {
+  if (!currentProject) return;
+  themeUndo.push({ html: currentProject.html, css: currentProject.css });
+  if (themeUndo.length > 40) themeUndo.shift();
+  themeRedo = [];
+  mutator(currentProject);
+  currentProject.updatedAt = new Date().toISOString();
+  renderPreviewFrame(currentProject);
+  syncThemeUI(presetId);
+  updateThemeButtons();
+  setStatus('Saving...');
+  clearTimeout(themeSaveTimer);
+  themeSaveTimer = setTimeout(saveTheme, 900);
+}
+async function saveTheme() {
+  if (!currentProject) return;
+  const id = currentProject.id;
+  try {
+    await api(`/api/projects/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify({ html: currentProject.html, css: currentProject.css })
+    });
+    setStatus('Saved', 'success');
+    const idx = projects.findIndex(p => p.id === id);
+    if (idx >= 0) { projects[idx] = { ...projects[idx], updatedAt: currentProject.updatedAt }; renderProjects(); }
+  } catch (e) {
+    setStatus('Could not save: ' + e.message, 'error');
+  }
+}
+function undoTheme() {
+  if (!currentProject || !themeUndo.length) return;
+  const prev = themeUndo.pop();
+  themeRedo.push({ html: currentProject.html, css: currentProject.css });
+  currentProject.html = prev.html;
+  currentProject.css = prev.css;
+  renderPreviewFrame(currentProject);
+  syncThemeUI();
+  updateThemeButtons();
+  setStatus('Saving...');
+  clearTimeout(themeSaveTimer);
+  themeSaveTimer = setTimeout(saveTheme, 900);
+}
+function redoTheme() {
+  if (!currentProject || !themeRedo.length) return;
+  const next = themeRedo.pop();
+  themeUndo.push({ html: currentProject.html, css: currentProject.css });
+  currentProject.html = next.html;
+  currentProject.css = next.css;
+  renderPreviewFrame(currentProject);
+  syncThemeUI();
+  updateThemeButtons();
+  setStatus('Saving...');
+  clearTimeout(themeSaveTimer);
+  themeSaveTimer = setTimeout(saveTheme, 900);
+}
+function syncThemeUI(presetId) {
+  const studio = $('#themeStudio');
+  const hasProject = !!currentProject;
+  if (studio) studio.setAttribute('aria-disabled', hasProject ? 'false' : 'true');
+  const hint = $('#themeHint');
+  if (hint) hint.textContent = hasProject
+    ? 'Changes apply to this website and save automatically. Undo is free.'
+    : 'Open a website to restyle it. Changes save automatically.';
+  if (!hasProject) { setStatus(''); updateThemeButtons(); return; }
+
+  const brand = cssVar(currentProject.css, 'brand');
+  const dark = currentDark(currentProject);
+  const preset = THEME_PRESETS.find(p => {
+    const t = dark ? p.dark : p.light;
+    return (t.brand || '').toLowerCase() === brand.toLowerCase();
+  });
+  const activeId = presetId || (preset ? preset.id : '');
+  $$('#paletteSwatches .swatch').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-preset') === activeId));
+
+  const heading = cssVar(currentProject.css, 'font-head');
+  const fontSelect = $('#fontSelect');
+  if (fontSelect) {
+    const found = Object.entries(FONT_OPTIONS).find(([, f]) => f.heading === heading);
+    fontSelect.value = found ? found[0] : '';
+  }
+  const radius = parseInt(cssVar(currentProject.css, 'radius'), 10);
+  const range = $('#radiusRange');
+  if (range && !Number.isNaN(radius)) { range.value = String(Math.min(28, Math.max(0, radius))); }
+  const radiusValue = $('#radiusValue');
+  if (radiusValue && !Number.isNaN(radius)) radiusValue.textContent = radius + 'px';
+
+  const darkToggle = $('#darkToggle');
+  if (darkToggle) darkToggle.checked = dark;
+  const brandColor = $('#brandColor');
+  if (brandColor && /^#[0-9a-f]{6}$/i.test(brand)) brandColor.value = brand;
+  updateThemeButtons();
+}
+function initThemeStudio() {
+  renderSwatches();
+  renderFontOptions();
+
+  $('#fontSelect')?.addEventListener('change', (e) => {
+    const font = FONT_OPTIONS[e.target.value];
+    if (!font || !currentProject) return;
+    applyTheme(project => {
+      project.css = setVar(project.css, 'font-head', font.heading);
+      project.css = setVar(project.css, 'font-body', font.body);
+      project.html = project.html.replace(/fonts\.googleapis\.com\/css2\?family=[^"']+/, `fonts.googleapis.com/css2?family=${font.google}&display=swap`);
+    });
+  });
+
+  $('#radiusRange')?.addEventListener('input', (e) => {
+    const label = $('#radiusValue');
+    if (label) label.textContent = (parseInt(e.target.value, 10) || 0) + 'px';
+  });
+  $('#radiusRange')?.addEventListener('change', (e) => {
+    const r = parseInt(e.target.value, 10) || 0;
+    if (!currentProject) return;
+    applyTheme(project => {
+      project.css = setVar(project.css, 'radius', r + 'px');
+      project.css = setVar(project.css, 'radius-sm', Math.max(2, Math.round(r * 0.55)) + 'px');
+      project.css = setVar(project.css, 'radius-lg', Math.round(r * 1.6) + 'px');
+    });
+  });
+
+  $('#darkToggle')?.addEventListener('change', (e) => {
+    if (!currentProject) return;
+    const brand = cssVar(currentProject.css, 'brand').toLowerCase();
+    const preset = THEME_PRESETS.find(p => (p.light.brand || '').toLowerCase() === brand || (p.dark.brand || '').toLowerCase() === brand) || THEME_PRESETS[1];
+    applyTheme(project => {
+      const wantsDark = e.target.checked;
+      setDarkClass(project, wantsDark);
+      applyTokens(project, wantsDark ? preset.dark : preset.light);
+    }, preset.id);
+  });
+
+  $('#brandColor')?.addEventListener('change', (e) => {
+    if (!currentProject) return;
+    const value = e.target.value;
+    applyTheme(project => {
+      project.css = setVar(project.css, 'brand', value);
+      project.html = project.html.replace(/<meta name="theme-color" content="[^"]*"/, `<meta name="theme-color" content="${value}"`);
+      project.html = project.html.replace(/fill='%23[0-9a-fA-F]{6}'/g, `fill='${encodeURIComponent(value)}'`);
+    });
+  });
+
+  $('#undoTheme')?.addEventListener('click', undoTheme);
+  $('#redoTheme')?.addEventListener('click', redoTheme);
+  syncThemeUI();
+}
+
 function openCode() {
   if (!currentProject) return alert('Open a project first.');
   $('#codeModal').classList.add('open');
@@ -338,6 +589,7 @@ async function init() {
   $('#codeBackdrop').addEventListener('click', closeCode);
   $$('.code-tab').forEach(b => b.addEventListener('click', () => showCodeTab(b.dataset.tab)));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCode(); });
+  initThemeStudio();
 
   await loadConfig();
   await loadMe();

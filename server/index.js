@@ -309,6 +309,7 @@ const server = http.createServer(async (req, res) => {
         html: generated.html,
         css: generated.css,
         js: generated.js,
+        design: generated.design || null,
         createdAt: now(),
         updatedAt: now()
       };
@@ -333,10 +334,11 @@ const server = http.createServer(async (req, res) => {
           const pr = d.projects.find(x => x.id === id && x.userId === auth.user.id);
           if (!pr) return null;
           if (typeof body.name === 'string') pr.name = body.name.slice(0,80);
-          if (typeof body.html === 'string') pr.html = body.html;
-          if (typeof body.css === 'string') pr.css = body.css;
-          if (typeof body.js === 'string') pr.js = body.js;
-          if (typeof body.prompt === 'string') pr.prompt = body.prompt;
+          if (typeof body.html === 'string' && body.html.length <= 500_000) pr.html = body.html;
+          if (typeof body.css === 'string' && body.css.length <= 300_000) pr.css = body.css;
+          if (typeof body.js === 'string' && body.js.length <= 300_000) pr.js = body.js;
+          if (typeof body.prompt === 'string') pr.prompt = body.prompt.slice(0, 2000);
+          if (body.design && typeof body.design === 'object') pr.design = body.design;
           pr.updatedAt = now();
           return pr;
         });
@@ -349,7 +351,7 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    // refine
+    // Refine a project with deterministic design rules. Free-form edits need an LLM key.
     const refineMatch = p.match(/^\/api\/projects\/([a-zA-Z0-9_]+)\/refine$/);
     if (refineMatch && method === 'POST') {
       const auth = authRequired(req, res); if (!auth) return;
@@ -357,28 +359,81 @@ const server = http.createServer(async (req, res) => {
       const body = await parseBody(req);
       const instruction = String(body.instruction || '').trim();
       if (!instruction) return json(res, 400, { error: 'Give a refinement instruction.' });
+      const lower = instruction.toLowerCase();
+      const notes = [];
+      const setVar = (css, name, value) => {
+        const re = new RegExp('--' + name + ':\\s*[^;]+;');
+        return re.test(css) ? css.replace(re, `--${name}: ${value};`) : css.replace(':root {', `:root {\n  --${name}: ${value};`);
+      };
       const updated = db().tx(d => {
         const pr = d.projects.find(x => x.id === id && x.userId === auth.user.id);
         if (!pr) return null;
-        // simple deterministic refinements (real system would call an LLM)
-        const lower = instruction.toLowerCase();
-        if (lower.includes('dark')) {
-          pr.css = pr.css.replace(/:root\s*\{[^}]+\}/, m => m.includes('--bg:') ? m.replace(/--bg:[^;]+;/,'--bg: #0b0f17;').replace(/--surface:[^;]+;/,'--surface: #131a27;').replace(/--ink:[^;]+;/,'--ink: #eef3ff;').replace(/--muted:[^;]+;/,'--muted: #9aa7c2;') : m);
+        let css = pr.css;
+        let html = pr.html;
+
+        if (lower.includes('dark') && !lower.includes('light')) {
+          css = setVar(css, 'bg', '#0e1118');
+          css = setVar(css, 'surface', '#161b25');
+          css = setVar(css, 'ink', '#eef2fa');
+          css = setVar(css, 'muted', '#a3adc0');
+          html = html.replace(/class="([^"]*)"/, (m, cls) => `class="${cls.includes('theme-dark') ? cls : cls + ' theme-dark'}"`);
+          notes.push('dark palette');
         }
-        if (lower.includes('light')) {
-          pr.css = pr.css.replace(/:root\s*\{[^}]+\}/, m => m.replace(/--bg:[^;]+;/,'--bg: #fbfaf7;').replace(/--surface:[^;]+;/,'--surface: #ffffff;').replace(/--ink:[^;]+;/,'--ink: #1d2430;').replace(/--muted:[^;]+;/,'--muted: #5f6b7a;'));
+        if (lower.includes('light') && !lower.includes('dark')) {
+          css = setVar(css, 'bg', '#fbf9f6');
+          css = setVar(css, 'surface', '#ffffff');
+          css = setVar(css, 'ink', '#1c2230');
+          css = setVar(css, 'muted', '#5f6b7a');
+          html = html.replace(/class="([^"]*)"/, (m, cls) => `class="${cls.replace(/\s*theme-dark/g, '')}"`);
+          notes.push('light palette');
         }
-        if (lower.includes('blue')) pr.css = pr.css.replace(/--brand:[^;]+;/,'--brand: #2f6bff;').replace(/--brand2:[^;]+;/,'--brand2: #6ad6ff;');
-        if (lower.includes('green')) pr.css = pr.css.replace(/--brand:[^;]+;/,'--brand: #1f8f5f;').replace(/--brand2:[^;]+;/,'--brand2: #9ad36a;');
-        if (lower.includes('red') || lower.includes('coral')) pr.css = pr.css.replace(/--brand:[^;]+;/,'--brand: #e85d4a;').replace(/--brand2:[^;]+;/,'--brand2: #f2b36d;');
-        if (lower.includes('hero') && lower.includes('short')) pr.css += "\n.hero{min-height:auto;padding-top:40px;}";
-        // append instruction note in HTML comment
-        pr.html = pr.html.replace('</body>', `<!-- refinement: ${instruction.replace(/-->/g,'')} -->\n</body>`);
+        const colourRules = [
+          [/\b(blue|ocean|trust)\b/, ['#1f5bd6', '#38bdd8'], 'blue'],
+          [/\b(green|eco|organic|forest)\b/, ['#26724a', '#8cc152'], 'green'],
+          [/\b(red|coral|warm)\b/, ['#b8432b', '#e39a3b'], 'warm red'],
+          [/\b(purple|violet|indigo)\b/, ['#5b3fd6', '#7fd6c2'], 'violet'],
+          [/\b(gold|luxury|premium|elegant)\b/, ['#8a6a3f', '#c7a76a'], 'gold'],
+          [/\b(pink|rose|beauty)\b/, ['#b23a5b', '#e08a9b'], 'rose'],
+          [/\b(orange|amber|sunset)\b/, ['#d6541f', '#f0b429'], 'orange'],
+          [/\b(teal|mint|fresh)\b/, ['#28657f', '#63b3c4'], 'teal']
+        ];
+        for (const [re, [brand, brand2], label] of colourRules) {
+          if (re.test(lower)) { css = setVar(css, 'brand', brand); css = setVar(css, 'brand-2', brand2); notes.push(label + ' brand colour'); break; }
+        }
+        if (/\b(sharp|square|angular)\b/.test(lower)) {
+          css = setVar(css, 'radius', '2px'); css = setVar(css, 'radius-sm', '2px'); css = setVar(css, 'radius-lg', '4px');
+          notes.push('sharp corners');
+        }
+        if (/\b(rounded|round|soft|friendly)\b/.test(lower)) {
+          css = setVar(css, 'radius', '24px'); css = setVar(css, 'radius-sm', '12px'); css = setVar(css, 'radius-lg', '38px');
+          notes.push('softer corners');
+        }
+        if (/\b(serif|editorial|classic)\b/.test(lower)) {
+          css = setVar(css, 'font-head', '"Fraunces", Georgia, serif');
+          notes.push('serif headings');
+        }
+        if (/\b(modern|clean|minimal|sans)\b/.test(lower)) {
+          css = setVar(css, 'font-head', '"Space Grotesk", system-ui, sans-serif');
+          notes.push('modern sans headings');
+        }
+        if (/\b(short|shorter|compact)\b/.test(lower) && /hero/.test(lower)) {
+          css += '\n.hero { min-height: auto; padding-top: 40px; }\n';
+          notes.push('shorter hero');
+        }
+        if (lower.includes('animate') || lower.includes('motion') || lower.includes('alive')) {
+          css += '\n.motion-calm .js .reveal { transform: translateY(26px); transition-duration: .8s; }\n';
+          notes.push('livelier motion');
+        }
+        pr.css = css;
+        pr.html = html.replace('</body>', `<!-- refinement: ${instruction.replace(/-->/g, '').slice(0, 200)} -->\n</body>`);
         pr.updatedAt = now();
         return pr;
       });
       if (!updated) return json(res, 404, { error: 'Project not found' });
-      return json(res, 200, { project: updated, note: 'Refinement applied (deterministic demo rules). Connect an LLM in server/generator.js for free-form edits.' });
+      const note = notes.length
+        ? `Applied: ${notes.join(', ')}.`
+        : 'No matching design rule for that instruction. Try colours, dark or light, corners, or typography. Free-form edits need an LLM key.';
+      return json(res, 200, { project: updated, note });
     }
 
     // export

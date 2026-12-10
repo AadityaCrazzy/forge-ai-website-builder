@@ -7,7 +7,9 @@
 ## What Forge does
 
 - Generate landing pages, portfolios, business sites, showcases, and interactive UI concepts.
+- Build each prompt as its own design: industry-aware copy, a seeded palette and font pairing, a different hero archetype, section order, card style, corner radius and motion level. The same prompt stays stable when you regenerate it.
 - Preview and refine saved projects in a Google-only account.
+- Restyle any saved site in the dashboard's theme studio: palette swatches, brand colour, typography, corner radius, dark mode, and undo/redo. Changes save automatically.
 - Edit or export the generated HTML, CSS, and JavaScript.
 - Enforce monthly website quotas on the server.
 - Offer the following INR monthly plans:
@@ -28,7 +30,7 @@ The landing page includes an interactive prompt preview, feature overview, month
 
 ## Run locally
 
-Requirements: Node.js 20 or newer and Python 3 for the optional generated-site polish step. Forge uses Node's built-in server and has no npm package dependencies.
+Requirements: Node.js 20 or newer and Python 3 for the optional generated-site polish step. Forge's server uses Node's built-in modules and has no runtime npm dependencies. The optional `npm run check` scripts use `puppeteer-core` and a locally installed Edge or Chrome; run `npm install` once before using them.
 
 ```powershell
 cd ai-webbuilder
@@ -49,17 +51,28 @@ flowchart LR
   API --> AUTH[Google-only sign-in]
   API --> DB[JSON file database]
   API --> GEN[Website generator]
+  GEN --> DES[Industry content + design engine]
   GEN --> AI[Optional OpenAI API]
-  GEN --> OUT[HTML + CSS + JavaScript]
+  DES --> OUT[HTML + CSS + JavaScript]
   API --> PAY[Optional Razorpay subscriptions]
 ```
+
+The generator has two paths. With an OpenAI key it asks the model for a complete site and falls back to the design engine if the request fails. Without a key, the design engine builds the site locally: `server/content.js` holds 15 industry profiles, and `server/design.js` turns a prompt hash into a stable palette, font pair, hero layout, art treatment, section order and motion level. Every path runs through the optional Python polish step.
+
+```powershell
+npm run check   # design variety, markup, links and headless UI checks
+```
+
+`scripts/design-check.mjs` generates a spread of prompts and asserts unique designs, valid metadata, escaped prompt text, balanced CSS and working anchors. `scripts/ui-check.mjs` renders the results in headless Edge/Chrome at desktop and mobile widths, checking overflow, hidden sections, console errors and the mobile menu.
 
 ## Project structure
 
 ```text
 public/       Landing page, dashboard, browser preview
 server/       HTTP API, Google auth, quotas, billing, generator
-scripts/      Local environment helper
+  content.js  Industry copy profiles and prompt matching
+  design.js   Seeded layout, palette, typography and motion engine
+scripts/      Environment helper and design/UI checks
 data/         Runtime database (created locally; never commit)
 ```
 

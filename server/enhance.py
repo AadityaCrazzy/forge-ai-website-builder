@@ -1,4 +1,4 @@
-﻿import json, sys, re
+import json, sys, re
 
 def enhance(site):
     html = site.get('html','')
@@ -55,10 +55,10 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 @keyframes floatB { 0%,100%{ transform: translate(0,0) scale(1);} 50%{ transform: translate(-14px,-16px) scale(1.05);} }
 
 /* Scroll reveal (enhanced) */
-.reveal { opacity: 0; transform: translateY(28px) scale(.98); transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); transition-delay: var(--d, 0s); }
-.reveal.visible { opacity: 1; transform: translateY(0) scale(1); }
-.reveal-left { opacity:0; transform: translateX(-28px); transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); transition-delay: var(--d,0s); }
-.reveal-left.visible { opacity:1; transform: translateX(0); }
+html.js .reveal { opacity: 0; transform: translateY(28px) scale(.98); transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); transition-delay: var(--d, 0s); }
+html.js .reveal.visible, html.js .reveal.is-in { opacity: 1; transform: translateY(0) scale(1); }
+html.js .reveal-left { opacity:0; transform: translateX(-28px); transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); transition-delay: var(--d,0s); }
+html.js .reveal-left.visible { opacity:1; transform: translateX(0); }
 
 /* Nav link underline animation */
 .nav-links a:not(.pill):not(.btn) { position: relative; }
@@ -109,7 +109,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 
 @media (prefers-reduced-motion: reduce) {
   .gradient-text, .orb-a, .orb-b, .marquee-track { animation: none !important; }
-  .reveal, .reveal-left { opacity: 1 !important; transform: none !important; transition: none !important; }
+  html.js .reveal, html.js .reveal-left { opacity: 1 !important; transform: none !important; transition: none !important; }
   .btn, button, .card, .tile, .quote, .glass, .about-shape { transition: none !important; }
   .btn-primary::after { display: none; }
 }
@@ -205,13 +205,18 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
                 html = html[:idx+10] + marquee + html[idx+10:]
 
     # wrap first h1 inner text with gradient span if plain
-    html = re.sub(r'(<h1([^>]*)>)(.*?)(</h1>)',
-                  lambda m: m.group(1) + f'<span class="gradient-text">{m.group(3)}</span>' + m.group(4) if 'gradient-text' not in m.group(3) else m.group(0),
-                  html, count=1, flags=re.DOTALL)
+    def _h1(m):
+        inner = m.group(3)
+        if 'gradient-text' in inner or '<em' in inner:
+            return m.group(0)
+        return m.group(1) + f'<span class="gradient-text">{inner}</span>' + m.group(4)
+    html = re.sub(r'(<h1([^>]*)>)(.*?)(</h1>)', _h1, html, count=1, flags=re.DOTALL)
 
     # ensure meta theme-color
     if 'name="theme-color"' not in html.lower():
-        html = html.replace('</head>', '  <meta name="theme-color" content="#e85d4a" />\n</head>', 1)
+        brand_match = re.search(r'--brand:\s*(#[0-9a-fA-F]{3,8})', css)
+        brand_color = brand_match.group(1) if brand_match else '#1f5bd6'
+        html = html.replace('</head>', f'  <meta name="theme-color" content="{brand_color}" />\n</head>', 1)
 
     # Useful motion controls: reading progress and a compact back-to-top action.
     # Keep insertion idempotent so repeated refinement/export passes don't duplicate UI.

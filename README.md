@@ -24,6 +24,8 @@ Razorpay subscriptions and OpenAI generation are optional integrations. They sta
 
 The landing page includes an interactive prompt preview, feature overview, monthly pricing, and Google sign-in. After sign-in, the dashboard provides a builder prompt, responsive preview controls, project management, refine, and code export.
 
+![Forge homepage preview](docs/forge-homepage.png)
+
 ## Run locally
 
 Requirements: Node.js 20 or newer and Python 3 for the optional generated-site polish step. Forge uses Node's built-in server and has no npm package dependencies.

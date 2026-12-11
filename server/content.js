@@ -641,7 +641,130 @@ export const INDUSTRIES = {
     marquee: ['Senior team', 'Fixed scope', 'Weekly updates', 'No surprises', 'Referral built'],
     contact: { title: 'Tell us what is stuck.', body: 'A short note about the problem and the deadline is enough. We will reply with next steps.' },
     contactMeta: ['Mon to Fri, 9am to 6pm', 'Replies within one day', 'Remote and on site']
-  }
+  },
+
+  blog: {
+    id: 'blog', label: 'blog', schema: 'Blog', tone: 'personal',
+    palettes: ['sand', 'bloom', 'frost', 'ink'],
+    fonts: ['editorial', 'classic', 'warm'],
+    eyebrow: 'Weekly essays on craft',
+    headlines: ['Words that *stay with you*.', 'Thinking *out loud*, in public.', 'Ideas worth *bookmarking*.'],
+    subs: ['{name} is a small blog about design, technology and the quiet work behind making things. New essays every week.'],
+    nav: ['Essays', 'Archive', 'About'],
+    offersKicker: 'Recent writing',
+    offersTitle: 'From the notebook.',
+    offers: [
+      o('The myth of the blank page', 'Starting is the hardest part — here is how to make it easier.'),
+      o('Why good design takes time', 'Fast is easy. Thoughtful takes longer and lasts longer.'),
+      o('Building in public', 'What we are learning as we ship, in real time.'),
+      o('Tools that disappear', 'The best software is the kind you stop noticing.')],
+    about: {
+      title: 'A room for longer thoughts.',
+      body: '{name} started as a place to write things down so they would stop looping in my head. It turned into something people actually read. No algorithms, no growth hacks, just writing.',
+      points: ['New essay every Monday', 'No ads, no tracking', 'Written by one person']},
+    stats: [{ v: '52', l: 'Essays this year' }, { v: '3', l: 'Years running' }, { v: '0', l: 'Trackers on this site' }],
+    quotes: [
+      { q: 'The kind of writing that makes you close the tab and do something.', a: 'Mira K.', role: 'Reader' }, { q: 'Finally, a blog that respects my attention.', a: 'Omar D.', role: 'Reader' }],
+    faq: [
+      { q: 'Do you accept guest posts?', a: 'Rarely. If you have something that genuinely fits, send a note.' }, { q: 'Can I subscribe?', a: 'Yes, by email. One note per week, no spam.' }, { q: 'Is there an archive?', a: 'Everything since day one is still here.' }],
+    gallery: null,
+    pricing: null,
+    marquee: ['New every Monday', 'No ads', 'Written by hand', 'Archived forever'],
+    contact: { title: 'Have a thought?', body: 'Reply to any essay or send a note directly. I read every message.' },
+    contactMeta: ['One person behind it', 'Replies within a week', 'No newsletter spam']},
+  documentation: {
+    id: 'documentation', label: 'docs', schema: 'Documentation', tone: 'calm',
+    palettes: ['frost', 'harbor', 'sand', 'ink'],
+    fonts: ['modern', 'classic', 'grotesk'],
+    eyebrow: 'Docs that answer before you ask',
+    headlines: ['Documentation that *actually helps*.', 'Clear answers, *fast*.', 'Spend less time reading, *more time building*.'],
+    subs: ['{name} is a documentation site for developers who just want to get to work. Setup guides, API references, and examples you can copy-paste.'],
+    nav: ['Getting Started', 'API Reference', 'Examples'],
+    offersKicker: 'Inside the docs',
+    offersTitle: 'What you will find.',
+    offers: [
+      o('Setup in five minutes', 'From install to your first working example, step by step.'),
+      o('API reference', 'Every endpoint, every parameter, with real request and response examples.'),
+      o('Copy-paste examples', 'Working code you can drop into your project and adapt.'),
+      o('Troubleshooting', 'Common errors and how to fix them, without the runaround.')],
+    about: {
+      title: 'Written for the person who is stuck.',
+      body: '{name} exists because most documentation assumes you already know the answer. These pages assume you do not — and walk you through it anyway.',
+      points: ['Search that works', 'Examples you can run', 'No jargon without an explanation']},
+    stats: [{ v: '200+', l: 'Pages of docs' }, { v: '5 min', l: 'Average time to first call' }, { v: '0', l: 'Paywalls' }],
+    quotes: [
+      { q: 'The first docs I actually finished reading.', a: 'Dev R.', role: 'Engineer' }, { q: 'Copy-paste and it worked. That is rare.', a: 'Lena P.', role: 'Developer' }],
+    faq: [
+      { q: 'Is this free?', a: 'Yes. All documentation is open and free to read.' }, { q: 'Can I contribute?', a: 'Issues and pull requests are welcome on GitHub.' }, { q: 'How often is it updated?', a: 'With every release, the same day.' }],
+    gallery: null,
+    pricing: null,
+    marquee: ['Free and open', 'Search that works', 'Copy-paste examples', 'No paywalls'],
+    contact: { title: 'Found a gap?', body: 'If something is missing or unclear, open an issue or send a note. We will fix it.' },
+    contactMeta: ['Open source docs', 'Community maintained', 'Updated with every release']},
+  booking: {
+    id: 'booking', label: 'booking', schema: 'LocalBusiness', tone: 'energetic',
+    palettes: ['citrus', 'noir', 'grove', 'bloom'],
+    fonts: ['display', 'modern', 'grotesk'],
+    eyebrow: 'Book your spot',
+    headlines: ['One click, *confirmed*.', 'No phone tag. *Just book*.', 'Your calendar, *finally sane*.'],
+    subs: ['{name} makes appointments simple — for you and your clients. Pick a time, confirm, and show up.'],
+    nav: ['Services', 'Book', 'About'],
+    offersKicker: 'How it works',
+    offersTitle: 'Booking, without the back-and-forth.',
+    offers: [
+      o('Real-time availability', 'See open slots and book instantly. No waiting for a reply.'),
+      o('Automatic reminders', 'Clients get a reminder before their appointment, so no-shows go down.'),
+      o('Online payments', 'Take deposits or full payment at booking time, securely.'),
+      o('Calendar sync', 'Appointments flow straight into your calendar. No double-booking.')],
+    about: {
+      title: 'Built so you can focus on the work.',
+      body: '{name} started because scheduling ate half the day. Now it takes thirty seconds, and the day goes to what actually matters.',
+      points: ['Works on any device', 'No setup fee', 'Cancel or reschedule in two taps']},
+    stats: [{ v: '10k+', l: 'Appointments booked' }, { v: '4.9', l: 'Client rating' }, { v: '0', l: 'Phone tag required' }],
+    quotes: [
+      { q: 'Clients actually book now instead of asking “are you free Tuesday?”', a: 'Samir J.', role: 'Trainer' }, { q: 'The reminders alone saved my calendar.', a: 'Elena M.', role: 'Consultant' }],
+    faq: [
+      { q: 'Can clients pay online?', a: 'Yes, deposits or full payment at the time of booking.' }, { q: 'Can I block off time?', a: 'Yes, mark yourself unavailable whenever you need.' }, { q: 'Does it sync with my calendar?', a: 'Google Calendar and Outlook sync are included.' }],
+    gallery: null,
+    pricing: {
+      title: 'Simple plans.',
+      note: 'Start free, grow as you book more.',
+      tiers: [
+        { name: 'Starter', price: '₹0', note: 'forever', items: ['Up to 50 bookings/month', 'Email reminders', 'Basic calendar sync'], cta: 'Start free' },
+        { name: 'Growth', price: '₹899', note: 'per month', items: ['Unlimited bookings', 'Online payments', 'SMS reminders', 'Custom branding'], cta: 'Choose Growth', highlight: true },
+        { name: 'Team', price: '₹2,499', note: 'per month', items: ['Everything in Growth', 'Multiple staff members', 'Group classes', 'Priority support'], cta: 'Talk to us' }]},
+    marquee: ['Real-time availability', 'Automatic reminders', 'Online payments', 'Calendar sync'],
+    contact: { title: 'Ready to stop the email ping-pong?', body: 'Set up your booking page in minutes. First 50 bookings are free.' },
+    contactMeta: ['Setup in under 10 minutes', 'Works on phone and desktop', 'Support by email']},
+  community: {
+    id: 'community', label: 'community', schema: 'SocialGroup', tone: 'warm',
+    palettes: ['bloom', 'harbor', 'sand', 'grove'],
+    fonts: ['warm', 'display', 'classic'],
+    eyebrow: 'Come as you are',
+    headlines: ['A place that *feels like home*.', 'People who *actually show up*.', 'Belonging, *not just networking*.'],
+    subs: ['{name} is a neighborhood community space — events, shared resources, and people looking out for each other.'],
+    nav: ['Events', 'Resources', 'Join'],
+    offersKicker: 'What happens here',
+    offersTitle: 'More than a meeting place.',
+    offers: [
+      o('Weekly gatherings', 'Open to everyone. Coffee, conversation, and the occasional shared meal.'),
+      o('Skill swaps', 'Teach what you know, learn what you need — no money changes hands.'),
+      o('Shared resources', 'Tools, books, and space available to members at no cost.'),
+      o('Mutual aid', 'When someone needs help, the community answers.')],
+    about: {
+      title: 'Started on a porch, still small.',
+      body: '{name} began with a few neighbors who wanted to know each other by name. It is still small by design — big enough to matter, small enough to care.',
+      points: ['Everyone is welcome', 'No membership fee', 'Decisions made together']},
+    stats: [{ v: '200', l: 'Members' }, { v: '12', l: 'Events per month' }, { v: '0', l: 'Entry fee' }],
+    quotes: [
+      { q: 'The first place I felt like I belonged after moving here.', a: 'Amina R.', role: 'Member' }, { q: 'I learned to fix my bike here. Then I taught someone else.', a: 'Dev P.', role: 'Member' }],
+    faq: [
+      { q: 'Do I have to live nearby?', a: 'Most members do, but anyone is welcome to join online events.' }, { q: 'Is there a cost?', a: 'No. Events and resources are free, and we share costs when something is needed.' }, { q: 'Can I host an event?', a: 'Yes. If it fits the spirit of the space, we will help you spread the word.' }],
+    gallery: null,
+    pricing: null,
+    marquee: ['Everyone welcome', 'Free to join', 'Skill swaps weekly', 'Mutual aid'],
+    contact: { title: 'Want to join?', body: 'Come to the next open event, or send a note. No application, no interview — just show up.' },
+    contactMeta: ['Open events, every Thursday', 'No membership fee', 'All ages welcome']}
 };
 
 const KEYWORD_MAP = [
@@ -659,7 +782,11 @@ const KEYWORD_MAP = [
   ['finance', ['finance', 'financial', 'accounting', 'investment', 'wealth', 'insurance', 'advisor', 'tax', 'fintech', 'bank']],
   ['event', ['event', 'conference', 'summit', 'festival', 'meetup', 'wedding planner', 'expo', 'workshop series']],
   ['nonprofit', ['charity', 'nonprofit', 'non-profit', 'ngo', 'foundation', 'community', 'volunteer', 'donate', 'social impact']],
-  ['beauty', ['salon', 'spa', 'beauty', 'hair', 'barber', 'nails', 'makeup', 'skincare', 'wellness studio']]
+  ['beauty', ['salon', 'spa', 'beauty', 'hair', 'barber', 'nails', 'makeup', 'skincare', 'wellness studio']],
+  ['blog', ['blog', 'writing', 'essay', 'personal site', 'journal', 'column', 'opinion', 'articles', 'thoughts']],
+  ['documentation', ['documentation', 'docs', 'api', 'developer', 'guide', 'tutorial', 'reference', 'knowledge base']],
+  ['booking', ['booking', 'appointment', 'schedule', 'reserve', 'calendar', 'slot', 'availability', 'book a']],
+  ['community', ['community', 'neighborhood', 'collective', 'group', 'members', 'mutual aid', 'skill share', 'gathering']]
 ];
 
 const TYPE_DEFAULTS = { portfolio: 'portfolio', business: 'business', showcase: 'agency', interactive: 'saas', landing: 'business' };

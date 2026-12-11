@@ -63,22 +63,22 @@ async function generateWithLLM({ prompt, type, plan, name }) {
 Return ONLY valid JSON with keys: name, html, css, js.
 Rules:
 - html: full standalone HTML5 document with <!doctype html>, lang, meta viewport, title, meta description, Open Graph tags, and references to styles.css and script.js.
-- css: modern responsive CSS (mobile-first), CSS variables, smooth scroll, intentional motion, prefers-reduced-motion fallback. No CSS frameworks.
-- js: vanilla JS for mobile nav, scroll reveal (IntersectionObserver, only hides content when JS runs), animated counters, ripple, and one subtle interactive touch. No external libraries.
-- Design: distinctive, ${tier}, high-converting, strong hierarchy, generous whitespace, accessible contrast and focus states. Avoid the generic purple-gradient AI look.
-- Layout: use a specific layout archetype (split hero, centered hero, editorial hero or framed hero) and vary section rhythm; do not reuse one template for everything.
+- css: modern responsive CSS (mobile-first), CSS variables, smooth scroll, intentional motion, prefers-reduced-motion fallback. No CSS frameworks. Use CSS grid and flexbox intentionally.
+- js: vanilla JS for mobile nav, scroll reveal (IntersectionObserver), animated counters, ripple, reading progress, back-to-top, and one subtle interactive touch. No external libraries.
+- Design: distinctive, ${tier}, high-converting, strong hierarchy, generous whitespace, accessible contrast and focus states. Avoid the generic purple-gradient AI look. Every site must have its own identity — vary layout archetype, color distribution, spacing rhythm, and motion style based on the prompt.
+- Layout: use a specific layout archetype (split hero, centered hero, editorial hero, framed hero, masonry hero, portrait hero) and vary section rhythm; do not reuse one template for everything.
 - Sections: hero, proof strip, offer/services grid, about, stats, testimonials, FAQ, contact, footer. Add gallery or pricing only when it genuinely fits the ${industry.label} category.
 - Content: specific to the user's prompt and industry, no lorem ipsum, no invented awards or statistics presented as verified facts.
 - Contact forms must say they are demo-only unless a real endpoint is provided.
-- Accessibility: one h1, labelled form fields, visible focus, alt text on images.
+- Accessibility: one h1, labelled form fields, visible focus states, skip-to-content link, semantic HTML (main, section, header, footer, nav, article).
 - No markdown fences, no explanation, JSON only.`;
-  const user = `Website type: ${type}\nIndustry: ${industry.label}\nBusiness/name hint: ${name}\nUser prompt: ${prompt}\nPlan tier: ${plan}`;
+  const user = `Website type: ${type}\nIndustry: ${industry.label}\nBusiness/name hint: ${name}\nUser prompt: ${prompt}\nPlan tier: ${plan}\n\nGenerate a unique website that matches this specific request. Do not reuse generic templates.`;
   const r = await fetch(`${OPENAI_BASE_URL}/chat/completions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${OPENAI_API_KEY}` },
     body: JSON.stringify({
       model: OPENAI_MODEL,
-      temperature: 0.85,
+      temperature: 0.9,
       response_format: { type: 'json_object' },
       messages: [{ role: 'system', content: system }, { role: 'user', content: user }]
     })
@@ -105,4 +105,39 @@ function inferName(prompt, type) {
   if (words.length) return words.map(w => w[0]?.toUpperCase() + w.slice(1)).join(' ').slice(0, 32);
   const map = { landing: 'LaunchPad', portfolio: 'Studio North', business: 'BrightWorks', showcase: 'Showcase', interactive: 'Playground' };
   return map[type] || 'My Website';
+}
+
+export async function refineSite({ html, css, js, instruction, plan, type }) {
+  if (!OPENAI_API_KEY) return null;
+  const system = `You are a senior front-end engineer. Refine an existing website based on a user instruction.
+Return ONLY valid JSON with keys: html, css, js.
+Rules:
+- html: full standalone HTML5 document with <!doctype html>, lang, meta viewport, title, meta description, Open Graph tags, and references to styles.css and script.js.
+- css: modern responsive CSS, CSS variables, prefers-reduced-motion fallback. No CSS frameworks.
+- js: vanilla JS for mobile nav, scroll reveal, animated counters, ripple, reading progress, back-to-top. No external libraries.
+- Apply the instruction precisely. Change only what the instruction asks for; preserve the rest.
+- Keep one h1, labelled form fields, visible focus states, skip-to-content link.
+- No markdown fences, no explanation, JSON only.`;
+  const user = `Current website HTML:\n${html}\n\nCurrent website CSS:\n${css}\n\nCurrent website JS:\n${js}\n\nInstruction: ${instruction}\nPlan: ${plan}\nType: ${type}\n\nReturn the refined website as JSON.`;
+  try {
+    const r = await fetch(`${OPENAI_BASE_URL}/chat/completions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${OPENAI_API_KEY}` },
+      body: JSON.stringify({
+        model: OPENAI_MODEL,
+        temperature: 0.7,
+        response_format: { type: 'json_object' },
+        messages: [{ role: 'system', content: system }, { role: 'user', content: user }]
+      })
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data?.error?.message || 'LLM refine failed');
+    const content = data.choices?.[0]?.message?.content || '';
+    const parsed = JSON.parse(content);
+    if (!parsed.html || !parsed.css || !parsed.js) throw new Error('LLM refine missing fields');
+    return { html: String(parsed.html), css: String(parsed.css), js: String(parsed.js) };
+  } catch (e) {
+    console.error('LLM refine failed, falling back to deterministic rules:', e.message);
+    return null;
+  }
 }

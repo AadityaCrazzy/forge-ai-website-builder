@@ -27,8 +27,10 @@ const FONTS = {
   warm:      { heading:'"Instrument Serif", Georgia, serif', body:'"Work Sans", system-ui, sans-serif', google:'Instrument+Serif:ital@0;1&family=Work+Sans:wght@400;500;600' }
 };
 
-const ARTS = ['mock', 'bento', 'rings', 'stack', 'wordmark'];
-const HEROES = ['split', 'centered', 'editorial', 'frame'];
+const ARTS = ['mock', 'bento', 'rings', 'stack', 'wordmark', 'globe', 'grid', 'orbit'];
+const HEROES = ['split', 'centered', 'editorial', 'frame', 'masonry', 'portrait'];
+const NAVS = ['underline', 'pill', 'bordered', 'floating', 'minimal'];
+const CARDS = ['solid', 'outline', 'glass', 'elevated', 'borderless'];
 
 function hash(str) {
   let h = 2166136261 >>> 0;
@@ -47,7 +49,10 @@ const PALETTE_CUES = [
   [/\b(purple|violet|indigo|night)\b/, 'midnight'],
   [/\b(orange|citrus|sunny|bright|playful)\b/, 'citrus'],
   [/\b(warm|terracotta|rust|coral|earthy)\b/, 'ember'],
-  [/\b(sand|beige|natural|linen|ceramic)\b/, 'sand']
+  [/\b(sand|beige|natural|linen|ceramic)\b/, 'sand'],
+  [/\b(cobalt|electric|neon|cyber|tech)\b/, 'cobalt'],
+  [/\b(charcoal|slate|dark mode|graphite)\b/, 'charcoal'],
+  [/\b(red|passion|bold|fire|energy)\b/, 'ember']
 ];
 function paletteFromPrompt(prompt, fallback) {
   const p = String(prompt || '').toLowerCase();
@@ -60,7 +65,8 @@ const FONT_CUES = [
   [/\b(tech|saas|analytics|startup|dashboard|software|platform)\b/, 'modern'],
   [/\b(playful|bold|creative|studio|agency|music|conference)\b/, 'display'],
   [/\b(classic|traditional|school|academic|clinic)\b/, 'classic'],
-  [/\b(warm|human|handmade|bakery|wellness)\b/, 'warm']
+  [/\b(warm|human|handmade|bakery|wellness)\b/, 'warm'],
+  [/\b(grotesk|swiss|neutral|technical|minimal)\b/, 'grotesk']
 ];
 function fontFromPrompt(prompt, fallback) {
   const p = String(prompt || '').toLowerCase();
@@ -105,7 +111,11 @@ const INDUSTRY_TITLES = {
   travel: 'Travel',
   finance: 'Finance',
   event: 'Events',
-  business: 'Business'
+  business: 'Business',
+  blog: 'Blog',
+  documentation: 'Documentation',
+  booking: 'Bookings',
+  community: 'Community'
 };
 
 function pick(rng, arr) { return arr[Math.floor(rng() * arr.length) % arr.length]; }
@@ -137,8 +147,8 @@ export function buildDesign({ prompt, type, plan, name }) {
     font,
     hero: pick(rng, HEROES),
     art: pick(rng, ARTS),
-    nav: pick(rng, ['underline', 'pill', 'bordered']),
-    cards: pick(rng, ['solid', 'outline', 'glass']),
+    nav: pick(rng, NAVS),
+    cards: pick(rng, CARDS),
     motion: pick(rng, ['balanced', 'balanced', 'calm', 'expressive']),
     radius: pick(rng, [2, 8, 14, 20, 26]),
     wrap: pick(rng, [1060, 1120, 1200]),
@@ -208,6 +218,9 @@ function heroArt(tokens, content, name) {
       <span class="wordmark-dot"></span>
     </div>`;
   }
+  if (tokens.art === 'globe') return artGlobe(tokens, content, name);
+  if (tokens.art === 'grid') return artGrid(tokens, content, name);
+  if (tokens.art === 'orbit') return artOrbit(tokens, content, name);
   return `<div class="art art--mock" aria-hidden="true">
     <div class="mock-window">
       <div class="mock-top"><span></span><span></span><span></span><em>${esc(slug(name))}.site</em></div>
@@ -219,6 +232,42 @@ function heroArt(tokens, content, name) {
       </div>
     </div>
     <div class="mock-chip"><strong>${esc(stat.v)}${esc(stat.suffix || '')}</strong><span>${esc(stat.l)}</span></div>
+  </div>`;
+}
+
+function artGlobe(tokens, content, name) {
+  const letters = esc((name || 'Forge').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase());
+  return `<div class="art art--globe" aria-hidden="true">
+    <div class="globe"><span class="globe-mark">${letters}</span>
+      <span class="globe-ring ring-outer"></span><span class="globe-ring ring-inner"></span>
+      <span class="globe-dot"></span><span class="globe-dot globe-dot--2"></span><span class="globe-dot globe-dot--3"></span>
+    </div>
+    <div class="globe-caption"><strong>${esc(content.eyebrow)}</strong><span>${esc(content.marquee[0] || '')}</span></div>
+  </div>`;
+}
+
+function artGrid(tokens, content, name) {
+  const letters = esc((name || 'Forge').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase());
+  return `<div class="art art--grid" aria-hidden="true">
+    <div class="grid-mark">${letters}</div>
+    <div class="grid-cells">
+      <div class="cell cell--brand"></div><div class="cell cell--accent"></div><div class="cell cell--subtle"></div>
+      <div class="cell cell--subtle"></div><div class="cell cell--brand"></div><div class="cell cell--accent"></div>
+      <div class="cell cell--accent"></div><div class="cell cell--subtle"></div><div class="cell cell--brand"></div>
+    </div>
+    <div class="grid-caption"><span>${esc(content.marquee[0] || '')}</span><span>${esc(content.marquee[1] || '')}</span></div>
+  </div>`;
+}
+
+function artOrbit(tokens, content, name) {
+  const letters = esc((name || 'Forge').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase());
+  return `<div class="art art--orbit" aria-hidden="true">
+    <div class="orbit"><span class="orbit-core">${letters}</span>
+      <span class="orbit-path path-1"><span class="orbit-node"></span></span>
+      <span class="orbit-path path-2"><span class="orbit-node"></span></span>
+      <span class="orbit-path path-3"><span class="orbit-node"></span></span>
+    </div>
+    <div class="orbit-caption"><strong>${esc(content.offers[0] ? content.offers[0].t : '')}</strong></div>
   </div>`;
 }
 
@@ -662,6 +711,62 @@ h1 em { font-style: italic; color: var(--brand); }
 .wordmark-card strong { display: block; font-family: var(--font-head); font-size: 1.5rem; margin-top: 6px; }
 .wordmark-dot { position: absolute; right: 12%; top: 18%; width: 14px; height: 14px; border-radius: 50%; background: var(--brand-2); }
 
+/* Globe art */
+.art--globe { min-height: 360px; display: grid; place-items: center; position: relative; }
+.globe { position: relative; width: 200px; height: 200px; border-radius: 50%; border: 2px solid var(--line); background: radial-gradient(circle, color-mix(in srgb, var(--brand) 12%, transparent), transparent 70%); display: grid; place-items: center; }
+.globe-mark { font-family: var(--font-head); font-size: 3rem; font-weight: 800; color: var(--brand); z-index: 2; }
+.globe-ring { position: absolute; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--brand) 25%, transparent); }
+.ring-outer { width: 140px; height: 140px; animation: orbitSpin 12s linear infinite; }
+.ring-inner { width: 80px; height: 80px; border-style: dashed; animation: orbitSpin 8s linear infinite reverse; }
+.globe-dot { position: absolute; border-radius: 50%; background: var(--brand-2); }
+.globe-dot { width: 8px; height: 8px; top: 30%; left: 70%; animation: pulseDot 4s ease-in-out infinite; }
+.globe-dot--2 { width: 6px; height: 6px; top: 65%; left: 30%; animation: pulseDot 5s ease-in-out infinite 1s; }
+.globe-dot--3 { width: 5px; height: 5px; top: 15%; left: 45%; animation: pulseDot 6s ease-in-out infinite 2s; }
+.globe-caption { margin-top: 18px; text-align: center; }
+.globe-caption strong { display: block; font-family: var(--font-head); font-size: 1.1rem; color: var(--ink); }
+.globe-caption span { font-size: .75rem; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+@keyframes orbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes pulseDot { 0%, 100% { opacity: .6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.3); } }
+
+/* Grid art */
+.art--grid { min-height: 360px; display: grid; place-items: center; position: relative; }
+.grid-mark { font-family: var(--font-head); font-size: clamp(4rem, 10vw, 8rem); font-weight: 800; color: color-mix(in srgb, var(--ink) 15%, transparent); position: absolute; z-index: 1; }
+.grid-cells { position: relative; width: 220px; height: 220px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; z-index: 2; }
+.cell { aspect-ratio: 1; border-radius: var(--radius-sm); }
+.cell--brand { background: linear-gradient(135deg, var(--brand), var(--brand2)); animation: cellPulse 5s ease-in-out infinite; }
+.cell--accent { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 60%, var(--brand2))); animation: cellPulse 6s ease-in-out infinite 1s; }
+.cell--subtle { background: color-mix(in srgb, var(--brand) 8%, var(--surface)); animation: cellPulse 7s ease-in-out infinite 2s; }
+@keyframes cellPulse { 0%, 100% { opacity: .7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
+.grid-caption { margin-top: 22px; display: flex; gap: 14px; justify-content: center; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.grid-caption span { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+
+/* Orbit art */
+.art--orbit { min-height: 360px; display: grid; place-items: center; position: relative; }
+.orbit { position: relative; width: 200px; height: 200px; }
+.orbit-core { position: absolute; inset: 50%; transform: translate(-50%, -50%); width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; font-family: var(--font-head); font-weight: 800; font-size: 1.6rem; display: grid; place-items: center; z-index: 3; box-shadow: var(--shadow-sm); }
+.orbit-path { position: absolute; inset: 0; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--brand) 12%, transparent); }
+.path-1 { animation: orbitSpin 10s linear infinite; }
+.path-2 { width: 70%; height: 70%; left: 15%; top: 15%; animation: orbitSpin 7s linear infinite reverse; }
+.path-3 { width: 40%; height: 40%; left: 30%; top: 30%; animation: orbitSpin 5s linear infinite; }
+.orbit-node { position: absolute; right: -4px; top: 50%; transform: translateY(-50%); width: 8px; height: 8px; border-radius: 50%; background: var(--brand-2); box-shadow: 0 0 8px var(--brand-2); }
+.orbit-caption { margin-top: 24px; text-align: center; }
+.orbit-caption strong { display: block; font-family: var(--font-head); font-size: 1.1rem; color: var(--ink); }
+
+/* Nav variants */
+.nav-floating .nav-links { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; box-shadow: var(--shadow-sm); }
+.nav-floating .nav-links a { border-radius: 999px; padding: 6px 14px; }
+.nav-floating .nav-links a:hover { background: color-mix(in srgb, var(--brand) 10%, transparent); color: var(--ink); }
+.nav-minimal .nav-links a { padding: 4px 0; border-bottom: 2px solid transparent; transition: border-color .25s var(--ease); }
+.nav-minimal .nav-links a:hover { border-bottom-color: var(--brand); color: var(--ink); }
+.nav-border .nav-links a { border: 1px solid transparent; border-radius: 6px; padding: 6px 14px; transition: all .25s var(--ease); }
+.nav-border .nav-links a:hover { border-color: var(--line); background: color-mix(in srgb, var(--ink) 6%, var(--bg)); }
+
+/* Card variants */
+.cards-elevated .offer { box-shadow: var(--shadow-sm); border: none; }
+.cards-elevated .offer:hover { box-shadow: var(--shadow); transform: translateY(-8px); }
+.cards-borderless .offer { border: none; background: transparent; padding: 20px 16px; }
+.cards-borderless .offer:hover { background: color-mix(in srgb, var(--brand) 6%, var(--bg)); border-radius: var(--radius-lg); }
+
 /* Marquee */
 .marquee { overflow: hidden; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); padding: 16px 0; background: color-mix(in srgb, var(--surface) 60%, transparent); }
 .marquee-track { display: flex; gap: 38px; width: max-content; animation: marquee 32s linear infinite; }
@@ -827,6 +932,17 @@ h1 em { font-style: italic; color: var(--brand); }
   .mock-chip { position: static; margin-top: 14px; display: inline-grid; }
   .art--rings, .art--stack { min-height: 300px; }
   .quote blockquote { font-size: 1.08rem; }
+}
+@media (max-width: 430px) {
+  .wrap { width: calc(100% - 32px); }
+  .actions .btn { width: 100%; }
+  .hero-points { flex-direction: column; gap: 8px; }
+}
+@media (max-width: 720px) {
+  .art--globe, .art--grid, .art--orbit { min-height: 300px; }
+  .globe { width: 140px; height: 140px; }
+  .grid-cells { width: 160px; height: 160px; gap: 8px; }
+  .orbit { width: 140px; height: 140px; }
 }
 @media (max-width: 430px) {
   .wrap { width: calc(100% - 32px); }

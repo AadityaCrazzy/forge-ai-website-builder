@@ -8,7 +8,7 @@ import { planList, getPlan } from './plans.js';
 import { createSession, getSessionUser, destroySession, upsertGoogleUser, setUserPlan, reconcileSubscriptions, activeSubscriptionFor } from './auth.js';
 import { getUsageSummary, assertCanGenerate, recordGeneration } from './quota.js';
 import { createCheckout, confirmMockPaymentSync, confirmRazorpaySubscription, processRazorpayWebhook, cancelUserSubscription, listTransactions, getSubscription, billingProvider } from './billing.js';
-import { generateSite } from './generator.js';
+import { generateSite, refineSite } from './generator.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
@@ -45,7 +45,13 @@ const BASE_URL = process.env.BASE_URL || `http://localhost:${PORT}`;
 
 function json(res, status, body, headers = {}) {
   const payload = JSON.stringify(body);
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(payload), ...headers });
+  const sec = {
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
+    'Content-Security-Policy': "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client https://checkout.razorpay.com/v1/checkout.js https://fonts.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://oauth2.googleapis.com https://api.razorpay.com/v1 https://api.openai.com/v1;"
+  };
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(payload), ...sec, ...headers });
   res.end(payload);
 }
 
@@ -159,6 +165,19 @@ const server = http.createServer(async (req, res) => {
         billingProvider: billingProvider(),
         currency: 'INR'
       });
+    }
+
+    // SEO: robots.txt
+    if (method === 'GET' && p === '/robots.txt') {
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+      return res.end(`User-agent: *\nAllow: /\nSitemap: ${BASE_URL}/sitemap.xml\n`);
+    }
+
+    // SEO: sitemap.xml - list only public pages, never private user projects
+    if (method === 'GET' && p === '/sitemap.xml') {
+      const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${BASE_URL}/</loc></url></urlset>`;
+      res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8' });
+      return res.end(xml);
     }
 
     // ---- Auth: Google only ----
@@ -351,7 +370,7 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
-    // Refine a project with deterministic design rules. Free-form edits need an LLM key.
+    // Refine a project: LLM-based when configured, deterministic rules as fallback.
     const refineMatch = p.match(/^\/api\/projects\/([a-zA-Z0-9_]+)\/refine$/);
     if (refineMatch && method === 'POST') {
       const auth = authRequired(req, res); if (!auth) return;
@@ -359,15 +378,30 @@ const server = http.createServer(async (req, res) => {
       const body = await parseBody(req);
       const instruction = String(body.instruction || '').trim();
       if (!instruction) return json(res, 400, { error: 'Give a refinement instruction.' });
-      const lower = instruction.toLowerCase();
-      const notes = [];
-      const setVar = (css, name, value) => {
-        const re = new RegExp('--' + name + ':\\s*[^;]+;');
-        return re.test(css) ? css.replace(re, `--${name}: ${value};`) : css.replace(':root {', `:root {\n  --${name}: ${value};`);
-      };
-      const updated = db().tx(d => {
-        const pr = d.projects.find(x => x.id === id && x.userId === auth.user.id);
-        if (!pr) return null;
+      const data = db().read();
+      const pr = data.projects.find(x => x.id === id && x.userId === auth.user.id);
+      if (!pr) return json(res, 404, { error: 'Project not found' });
+
+      let refined = null;
+      let note = '';
+      try {
+        const llm = await refineSite({ html: pr.html, css: pr.css, js: pr.js, instruction, plan: pr.plan || 'free', type: pr.type });
+        if (llm) {
+          refined = llm;
+          note = 'Refined with AI.';
+        }
+      } catch (e) {
+        console.error('LLM refine failed:', e.message);
+      }
+
+      if (!refined) {
+        // Deterministic fallback rules.
+        const lower = instruction.toLowerCase();
+        const notes = [];
+        const setVar = (css, name, value) => {
+          const re = new RegExp('--' + name + ':\\s*[^;]+;');
+          return re.test(css) ? css.replace(re, `--${name}: ${value};`) : css.replace(':root {', `:root {\n  --${name}: ${value};`);
+        };
         let css = pr.css;
         let html = pr.html;
 
@@ -424,15 +458,20 @@ const server = http.createServer(async (req, res) => {
           css += '\n.motion-calm .js .reveal { transform: translateY(26px); transition-duration: .8s; }\n';
           notes.push('livelier motion');
         }
-        pr.css = css;
-        pr.html = html.replace('</body>', `<!-- refinement: ${instruction.replace(/-->/g, '').slice(0, 200)} -->\n</body>`);
-        pr.updatedAt = now();
-        return pr;
+        refined = { html, css, js: pr.js };
+        note = notes.length ? `Applied: ${notes.join(', ')}.` : 'No matching design rule. Try colours, dark or light, corners, typography.';
+      }
+
+      const updated = db().tx(d => {
+        const project = d.projects.find(x => x.id === id && x.userId === auth.user.id);
+        if (!project) return null;
+        project.html = refined.html;
+        project.css = refined.css;
+        project.js = refined.js;
+        project.updatedAt = now();
+        return project;
       });
       if (!updated) return json(res, 404, { error: 'Project not found' });
-      const note = notes.length
-        ? `Applied: ${notes.join(', ')}.`
-        : 'No matching design rule for that instruction. Try colours, dark or light, corners, or typography. Free-form edits need an LLM key.';
       return json(res, 200, { project: updated, note });
     }
 

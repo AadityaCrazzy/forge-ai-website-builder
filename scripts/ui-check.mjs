@@ -27,6 +27,16 @@ const browser = await puppeteer.launch({ executablePath, headless: 'new', args: 
 let failures = 0;
 const rows = [];
 
+async function safeEval(page, fn, ...args) {
+  for (let i = 0; i < 3; i++) {
+    try { return await page.evaluate(fn, ...args); }
+    catch (e) {
+      if (i === 2) throw e;
+      await new Promise(r => setTimeout(r, 300));
+    }
+  }
+}
+
 for (const name of cases) {
   const page = await browser.newPage();
   const errors = [];
@@ -36,15 +46,15 @@ for (const name of cases) {
   await page.goto(`file:///${path.join(previewDir, name, 'index.html').replace(/\\/g, '/')}`, { waitUntil: 'networkidle0', timeout: 45000 }).catch(e => errors.push(e.message));
   await new Promise(r => setTimeout(r, 700));
 
-  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  const height = await safeEval(page, () => document.documentElement.scrollHeight);
   for (let y = 0; y < height; y += 600) {
-    await page.evaluate(v => window.scrollTo(0, v), y);
+    await safeEval(page, v => window.scrollTo(0, v), y);
     await new Promise(r => setTimeout(r, 90));
   }
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await safeEval(page, () => window.scrollTo(0, 0));
   await new Promise(r => setTimeout(r, 350));
 
-  const desktop = await page.evaluate(() => {
+  const desktop = await safeEval(page, () => {
     const de = document.documentElement;
     const h1 = document.querySelector('h1');
     const nav = document.querySelector('.site-header');
@@ -69,7 +79,7 @@ for (const name of cases) {
 
   await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1 });
   await new Promise(r => setTimeout(r, 400));
-  const mobile = await page.evaluate(() => ({
+  const mobile = await safeEval(page, () => ({
     overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     menuVisible: (() => { const el = document.querySelector('.menu-toggle'); return el ? getComputedStyle(el).display !== 'none' : false; })()
   }));
@@ -77,7 +87,7 @@ for (const name of cases) {
   if (mobile.menuVisible) {
     await page.click('.menu-toggle');
     await new Promise(r => setTimeout(r, 300));
-    menuWorks = await page.evaluate(() => {
+    menuWorks = await safeEval(page, () => {
       const links = document.querySelector('.nav-links');
       if (!links) return false;
       const r = links.getBoundingClientRect();

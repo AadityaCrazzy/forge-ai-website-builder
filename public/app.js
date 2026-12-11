@@ -196,43 +196,25 @@ function initGis() {
   }
 }
 
-// Demo preview (client-side, no save)
+// Format-aware sample pages make the public demo useful before sign-in.
 function localPreview(prompt, type) {
-  // lightweight local preview using the same generator logic mirrored minimally
-  // For the real saved generation we call the API.
-  const name = 'Preview';
-  const headline = type === 'portfolio' ? 'Work that speaks, simply.' : type === 'business' ? 'A professional presence that earns trust.' : 'Make your idea impossible to ignore.';
-  const safe = (s) => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
-  <style>
-    body{margin:0;font-family:"DM Sans",sans-serif;color:#1f2430;background:#fbf8f4}
-    .wrap{max-width:900px;margin:0 auto;padding:0 28px}
-    nav{display:flex;justify-content:space-between;padding:20px 28px;border-bottom:1px solid #e8e2da;align-items:center}
-    .brand{font-weight:700;display:flex;gap:10px;align-items:center}.mark{width:12px;height:12px;background:#e85d4a;transform:rotate(12deg);border-radius:3px}
-    .hero{padding:70px 28px;max-width:900px;margin:0 auto}
-    .eyebrow{color:#e85d4a;font-weight:700;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase}
-    h1{font-family:"Playfair Display",serif;font-size:clamp(2rem,5vw,3.6rem);line-height:1.05;margin:14px 0}
-    p{color:#5f6b7b;font-size:1.1rem;max-width:560px;line-height:1.7}
-    .btn{display:inline-block;margin-top:18px;background:#e85d4a;color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:700}
-    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:20px 28px 60px;max-width:900px;margin:0 auto}
-    .card{background:#fff;border:1px solid #e8e2da;border-radius:16px;padding:24px}
-    .card h3{margin:0 0 6px;font-size:1rem}.card p{font-size:.9rem;margin:0}
-    @media(max-width:700px){.cards{grid-template-columns:1fr}}
-  </style></head><body>
-  <nav><div class="brand"><span class="mark"></span>${safe(name)}</div><div style="color:#777;font-size:.9rem">Preview</div></nav>
-  <div class="hero">
-    <div class="eyebrow">Generated preview</div>
-    <h1>${safe(headline)}</h1>
-    <p>${safe(prompt).slice(0,140)}</p>
-    <a class="btn" href="#">Get started</a>
-  </div>
-  <div class="cards">
-    <div class="card"><h3>Responsive</h3><p>Looks great on every screen.</p></div>
-    <div class="card"><h3>Smooth motion</h3><p>Animations that feel polished.</p></div>
-    <div class="card"><h3>Clean code</h3><p>Export HTML, CSS, and JS.</p></div>
-  </div>
-</body></html>`;
+  const safe = s => String(s).replace(/[&<>\"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));
+  const variants = {
+    landing:['Northstar','A clearer way forward','Make your next<br>big thing happen.','#f05b43','#f9eee8','Get started',['A simple start','Room to grow','Built for you'],'marketing'],
+    portfolio:['Mira Studio','Independent designer','Selected work,<br>made with intent.','#c5ff4a','#181a17','Explore work',['Identity / 2025','Digital / 2024','Campaign / 2024'],'portfolio'],
+    business:['Goodwell','Thoughtful service, close to home','Good work.<br>Good people.','#276759','#eaf1ec','Talk to us',['What we do','Our approach','Meet the team'],'business'],
+    showcase:['FORM / 01','Objects for everyday rituals','Useful things,<br>beautifully made.','#b95739','#f1e6d7','View collection',['The everyday cup','The weekend bag','The reading lamp'],'showcase'],
+    interactive:['Signal','Your ideas, in motion','Make something<br>move people.','#b5a1ff','#17142b','Open canvas',['Explore the canvas','Shape your flow','Share your signal'],'interactive'],
+    blog:['The Field Notes','Ideas worth staying for','A little more<br>room to think.','#a24f3d','#f1e7dc','Read the latest',['On making things','The art of noticing','A slower internet'],'editorial'],
+    documentation:['Northstar Docs','GUIDES  /  API  /  EXAMPLES','Everything you need<br>to get building.','#66d5b1','#142635','Read the guide',['Quickstart guide','API reference','Examples'],'docs'],
+    booking:['Stillroom','A little time, just for you','Make time<br>for feeling good.','#235647','#e3eee7','Book a session',['Choose a service','Pick a time','You’re all set'],'booking'],
+    community:['Common Ground','Better, together','Find your people.<br>Make a difference.','#7056a8','#eee9f7','Join the circle',['This week together','Share what you know','Help close by'],'community']
+  };
+  const d = variants[type] || variants.landing;
+  const dark = ['portfolio','interactive','docs'].includes(d[7]);
+  const ink = dark ? '#f4f5f2' : '#20231f'; const muted = dark ? '#c4c8bb' : '#656e68';
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"><style>
+  *{box-sizing:border-box}body{margin:0;font-family:"DM Sans",sans-serif;color:${ink};background:${d[4]};min-height:100vh}.top{height:62px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid ${ink}20;font-size:.76rem;letter-spacing:.04em}.brand{font-weight:700;font-size:1rem;letter-spacing:-.03em}.badge{padding:6px 10px;border:1px solid ${ink}30;border-radius:999px;font-size:.65rem}.page{max-width:820px;margin:auto;padding:56px 7% 72px}.kicker{font-size:.67rem;text-transform:uppercase;letter-spacing:.16em;color:${d[3]};font-weight:700}.hero{padding:25px 0 35px}h1{font-family:"Playfair Display",serif;font-size:clamp(2.6rem,7vw,4.5rem);line-height:.99;letter-spacing:-.055em;margin:10px 0 20px}p{font-size:.94rem;color:${muted};line-height:1.7;max-width:520px}.cta{display:inline-block;margin-top:9px;padding:13px 20px;background:${d[3]};color:${dark?'#151915':'#fff'};border-radius:${d[7]==='docs'?'8px':'999px'};font-weight:700;font-size:.76rem}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:36px}.card{min-height:110px;padding:16px;border:1px solid ${ink}22;border-radius:${d[7]==='docs'?'8px':'14px'};background:${ink}08;display:flex;flex-direction:column;justify-content:space-between}.card span{font-size:.58rem;color:${d[3]};font-weight:700;letter-spacing:.11em}.card strong{font-size:.77rem}.prompt{margin-top:25px;padding-top:13px;border-top:1px solid ${ink}22;font-size:.67rem;color:${muted}}@media(max-width:560px){.page{padding-top:38px}.cards{grid-template-columns:1fr}.card{min-height:76px;flex-direction:row;align-items:center}.top{padding:0 6%}}</style></head><body><nav class="top"><span class="brand">${safe(d[0])}</span><span class="badge">${safe(d[7].toUpperCase())} PREVIEW</span></nav><main class="page"><div class="kicker">${safe(d[1])}</div><section class="hero"><h1>${d[2]}</h1><p>${safe(prompt).slice(0,180)}</p><a class="cta" href="#">${safe(d[5])} &nbsp; ↗</a></section><section class="cards" aria-label="Website sections">${d[6].map((item,i)=>`<article class="card"><span>0${i+1} / ${safe(type.toUpperCase())}</span><strong>${safe(item)} &nbsp; ↗</strong></article>`).join('')}</section><div class="prompt">A live format preview · Choose another format above to explore a different layout.</div></main></body></html>`;
 }
 
 function setupDemo() {
@@ -244,16 +226,20 @@ function setupDemo() {
 
   // initial local preview
   frame.srcdoc = localPreview(promptEl.value, typeEl.value);
+  typeEl.addEventListener('change', () => {
+    frame.srcdoc = localPreview(promptEl.value || 'A thoughtful website made for real people.', typeEl.value);
+    if (!currentUser) note.textContent = `${typeEl.options[typeEl.selectedIndex].text} preview — change the format to see another design.`;
+  });
 
   btn.addEventListener('click', async () => {
     const prompt = promptEl.value.trim();
     const type = typeEl.value;
     if (!prompt) { note.textContent = 'Please describe your website first.'; return; }
     if (!currentUser) {
-      // show local preview + nudge sign in
+      // Public visitors can explore the format previews without creating an account.
       frame.srcdoc = localPreview(prompt, type);
-      note.textContent = 'This is a local preview. Sign in with Google to generate, save, and edit your real site.';
-      openAuth();
+      note.textContent = `Previewing ${typeEl.options[typeEl.selectedIndex].text}. Sign in with Google to generate, save, and edit a complete website.`;
+      note.style.color = '';
       return;
     }
     btn.disabled = true; btn.textContent = 'Generating...';
